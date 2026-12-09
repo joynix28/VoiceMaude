@@ -16,7 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.joynix28.voicemaude.ui.engine.EngineAdapter
+import com.fox3000foxy.voracle.EngineAdapter
 import com.joynix28.voicemaude.ui.engine.VoiceCatalogProvider
 import com.joynix28.voicemaude.ui.engine.VoiceProfileStore
 import com.joynix28.voicemaude.ui.engine.VoiceSettings
@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
-        permissions: Array<out String>,
+        permissions: Array<String>,
         grantResults: IntArray,
     ) {
         // Codes Shizuku + micro consommés par l'adaptateur (MainActivity.java).

@@ -62,7 +62,7 @@ data class ImportedAudio(
 }
 
 /** Erreurs d'import, à afficher telles quelles dans l'UI. */
-sealed class ImportError(val message: String) {
+sealed class ImportError(message: String) : Exception(message) {
     class UnsupportedFormat(detail: String) :
         ImportError("Format audio non pris en charge : $detail")
 
