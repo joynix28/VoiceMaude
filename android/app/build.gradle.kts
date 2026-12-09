@@ -113,6 +113,12 @@ dependencies {
     implementation("androidx.compose.runtime:runtime")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
+    // XML : le thème de lancement (Theme.VoiceMaude) hérite de
+    // Theme.Material3.DayNight.NoActionBar — fourni par Material Components,
+    // pas par Compose. Sans cette dépendance AAPT échoue au link
+    // (« resource style/Theme.Material3.DayNight.NoActionBar not found »).
+    implementation("com.google.android.material:material:1.14.0")
+
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 

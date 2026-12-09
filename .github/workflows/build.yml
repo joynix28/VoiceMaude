@@ -98,6 +98,24 @@ jobs:
           curl -sfL "https://raw.githubusercontent.com/hayguen/pocketfft/cpp/pocketfft_hdronly.h" \
             -o vendor/pocketfft/pocketfft_hdronly.h
           test -s vendor/pocketfft/pocketfft_hdronly.h
+          # L'en-tête prend le chemin C++17 `::aligned_alloc`, absent de
+          # bionic avant l'API 28. minSdk=26 et le NDK compile en cible 26 :
+          # on force l'émulation portable (malloc + alignement) fournie par
+          # le même en-tête. Sinon : « no member named 'aligned_alloc' in
+          # the global namespace » (run 48423071021).
+          python3 - <<'EOF'
+          from pathlib import Path
+          header = Path("vendor/pocketfft/pocketfft_hdronly.h")
+          text = header.read_text()
+          old = "#if __cplusplus >= 201703L\ninline void *aligned_alloc"
+          new = ("#if __cplusplus >= 201703L && "
+                 "(!defined(__ANDROID__) || __ANDROID_API__ >= 28)\n"
+                 "inline void *aligned_alloc")
+          if old not in text:
+              raise SystemExit("PocketFFT: bloc aligned_alloc introuvable — en-tête modifié en amont")
+          header.write_text(text.replace(old, new, 1))
+          print("PocketFFT: aligned_alloc portable forcé pour Android < API 28")
+          EOF
 
       - name: Fetch Rubber Band 3.3.0 sources (breakfastquay.com)
         run: |
