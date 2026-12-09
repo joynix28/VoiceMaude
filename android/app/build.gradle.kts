@@ -11,7 +11,8 @@
 
 plugins {
     id("com.android.application") version "9.4.1"
-    id("org.jetbrains.kotlin.android") version "2.3.21"
+    // AGP 9.0+ integre Kotlin : le plugin org.jetbrains.kotlin.android
+    // est interdit (run 48414839493). Seul le plugin compose reste.
     id("org.jetbrains.kotlin.plugin.compose") version "2.3.21"
 }
 
