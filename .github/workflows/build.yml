@@ -64,10 +64,18 @@ jobs:
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/cmdline-tools/"
+          ls "$ANDROID_HOME/platforms/" || true
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" \
-            "ndk;27.0.12077973" "cmake;3.22.1"
+          # android-37 est une plateforme preview : absente du canal stable
+          # de sdkmanager, mais preinstallee sur l'image ubuntu-latest
+          # (c'est comme ca qu'Androcord compile en SDK 37 sans l'installer).
+          # On ne l'installe que si elle manque, via le canal canary.
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            sdkmanager --channel=3 "platforms;android-37" || true
+          fi
+          test -d "$ANDROID_HOME/platforms/android-37" || { echo "ERREUR: plateforme android-37 absente du runner"; ls "$ANDROID_HOME/platforms/"; exit 1; }
+          sdkmanager "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
 
       - name: Set up Gradle 9.6.1
