@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  VoiceMaude — couleurs XML (thème clair).
+  Seul le fond de fenêtre du splash / de l'activité vit ici.
+  Toutes les couleurs d'UI sont dans ui/theme/Color.kt (Material 3).
+-->
+<resources>
+    <!-- Fond clair : surface claire du thème (seed sarcelle). -->
+    <color name="voicemaude_window_background">#FFF5FBF9</color>
+</resources>

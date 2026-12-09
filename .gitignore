@@ -1,0 +1,33 @@
+*.onnx
+*.npy
+*.wav
+*.flac
+*.apk
+*.aab
+*.so
+*.dll
+*.dylib
+*.exe
+*.zip
+*.bin
+*.pt
+*.pth
+*.safetensors
+.env
+.gradle/
+build/
+dist/
+__pycache__/
+android/app/src/main/assets/models_int8/
+android/app/src/main/assets/voices/
+# Exception : les 7 embeddings de voix (7 Ko au total, extraits de l'APK
+# publique Voracle v1.0.1, SHA-256 verifies dans catalog/voices.json)
+# DOIVENT etre versionnes : le workflow les exige au checkout
+# (etape "Check voice embeddings"). Les modeles .onnx restent exclus
+# (telecharges par le workflow depuis la release models-v1).
+!android/app/src/main/assets/voices/
+!android/app/src/main/assets/voices/*.f32
+android/app/.cxx/
+web/runtime/
+extension/chromium/wasm/assets
+extension/chromium/wasm/runtime

@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1859" viewBox="0 0 390 1859" font-family="DejaVu Sans, system-ui, sans-serif">
+<title>VoiceMaude — Voix (aperçu d'interface)</title>
+<rect width="390" height="1859" fill="#0B0F14"/>
+<rect x="0" y="0" width="390" height="36" rx="0" fill="#1E2A35"/>
+<rect x="0" y="0" width="4" height="36" rx="0" fill="#00D4B3"/>
+<text x="195.0" y="23" font-size="12" fill="#5EEAD4" text-anchor="middle">Aperçu d'interface — pas une capture de l'app installée</text>
+<text x="20" y="78" font-size="26" fill="#E6EEEA" font-weight="bold">Voix</text>
+<text x="20" y="99" font-size="13" fill="#BEC9C5">Voix locales · MeanVC2 + Vocos</text>
+<rect x="20" y="115" width="350" height="64" rx="16" fill="#334C49"/>
+<circle cx="46" cy="147" r="10" fill="none" stroke="#5EEAD4" stroke-width="2"/>
+<circle cx="46" cy="147" r="5" fill="#5EEAD4"/>
+<text x="68" y="153" font-size="16" fill="#E6EEEA" font-weight="bold">Skye</text>
+<text x="354" y="152" font-size="12" fill="#5EEAD4" text-anchor="end">Actuelle</text>
+<rect x="20" y="187" width="350" height="64" rx="16" fill="#171E28"/>
+<circle cx="46" cy="219" r="10" fill="none" stroke="#BEC9C5" stroke-width="2"/>
+<text x="68" y="225" font-size="16" fill="#E6EEEA">Sebastien</text>
+<rect x="20" y="259" width="350" height="64" rx="16" fill="#171E28"/>
+<circle cx="46" cy="291" r="10" fill="none" stroke="#BEC9C5" stroke-width="2"/>
+<text x="68" y="297" font-size="16" fill="#E6EEEA">Axel</text>
+<rect x="20" y="331" width="350" height="64" rx="16" fill="#171E28"/>
+<circle cx="46" cy="363" r="10" fill="none" stroke="#BEC9C5" stroke-width="2"/>
+<text x="68" y="369" font-size="16" fill="#E6EEEA">Harper</text>
+<rect x="20" y="403" width="350" height="64" rx="16" fill="#171E28"/>
+<circle cx="46" cy="435" r="10" fill="none" stroke="#BEC9C5" stroke-width="2"/>
+<text x="68" y="441" font-size="16" fill="#E6EEEA">Quinn</text>
+<rect x="20" y="475" width="350" height="64" rx="16" fill="#171E28"/>
+<circle cx="46" cy="507" r="10" fill="none" stroke="#BEC9C5" stroke-width="2"/>
+<text x="68" y="513" font-size="16" fill="#E6EEEA">Justus</text>
+<rect x="20" y="547" width="350" height="64" rx="16" fill="#171E28"/>
+<circle cx="46" cy="579" r="10" fill="none" stroke="#BEC9C5" stroke-width="2"/>
+<text x="68" y="585" font-size="16" fill="#E6EEEA">Solara</text>
+<text x="20" y="624" font-size="12" fill="#BEC9C5">La voix est chargée par VoxCore au démarrage de la</text>
+<text x="20" y="641" font-size="12" fill="#BEC9C5">conversion. Changer de voix pendant une session en cours</text>
+<text x="20" y="658" font-size="12" fill="#BEC9C5">ne prend effet qu'au prochain démarrage.</text>
+<rect x="20" y="683" width="350" height="274" rx="24" fill="#212A35"/>
+<g color="#5EEAD4"><g transform="translate(36,699) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h8L19 7.5V21.5H6Z"/><path d="M13.5 2.5v5.5H19"/><line x1="9" y1="13" x2="16" y2="13"/><line x1="9" y1="16.5" x2="16" y2="16.5"/></g></g>
+<text x="72" y="717" font-size="16" fill="#E6EEEA" font-weight="bold">Importer un MP3 / WAV</text>
+<text x="36" y="745" font-size="14" fill="#BEC9C5">Crée une voix custom à partir d'un</text>
+<text x="36" y="765" font-size="14" fill="#BEC9C5">enregistrement.</text>
+<text x="36" y="802" font-size="12" fill="#C9BFFF" font-weight="bold">Voix custom par transformation, pas un clonage</text>
+<text x="36" y="819" font-size="12" fill="#C9BFFF" font-weight="bold">d'identité vérifié.</text>
+<text x="36" y="853" font-size="12" fill="#BEC9C5">Nouvelle voix basée sur Skye : ses réglages</text>
+<text x="36" y="870" font-size="12" fill="#BEC9C5">s'appliqueront par-dessus cette voix d'origine.</text>
+<text x="36" y="887" font-size="12" fill="#BEC9C5">L'enregistrement importé sert d'échantillon de</text>
+<text x="36" y="904" font-size="12" fill="#BEC9C5">référence audible.</text>
+<rect x="36" y="933" width="318" height="48" rx="24" fill="#212A35" stroke="#88938F" stroke-width="1"/>
+<g color="#5EEAD4"><g transform="translate(88,945) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 8.5L12 3.5L17 8.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></g></g>
+<text x="207.0" y="963" font-size="14" fill="#5EEAD4" text-anchor="middle">Importer un MP3 / WAV</text>
+<text x="20" y="1034" font-size="13" fill="#5EEAD4" font-weight="bold">Réglages custom</text>
+<text x="20" y="1055" font-size="12" fill="#BEC9C5">Réglages enregistrés pour cette voix uniquement. Changer</text>
+<text x="20" y="1072" font-size="12" fill="#BEC9C5">de voix recharge son propre profil.</text>
+<g color="#BEC9C5"><g transform="translate(20,1097.0) scale(0.8333333333333334)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="5" y2="10"/><line x1="12" y1="18" x2="12" y2="4"/><line x1="19" y1="18" x2="19" y2="13"/></g></g>
+<text x="48" y="1112.0" font-size="14" fill="#E6EEEA">Pitch</text>
+<text x="288.4" y="1112.0" font-size="14" fill="#E6EEEA" font-weight="bold" text-anchor="end">0 st</text>
+<rect x="296.4" y="1097.0" width="73.6" height="20" rx="4" fill="#00504A"/>
+<text x="333.2" y="1111.0" font-size="11" fill="#9FF5E6" text-anchor="middle">En direct</text>
+<rect x="20" y="1125" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="1125" width="175.0" height="4" rx="2" fill="#5EEAD4"/>
+<circle cx="195" cy="1127" r="9" fill="#5EEAD4"/>
+<g color="#BEC9C5"><g transform="translate(20,1151.0) scale(0.8333333333333334)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></g></g>
+<text x="48" y="1166.0" font-size="14" fill="#E6EEEA">Volume d'entrée</text>
+<text x="288.4" y="1166.0" font-size="14" fill="#E6EEEA" font-weight="bold" text-anchor="end">100 %</text>
+<rect x="296.4" y="1151.0" width="73.6" height="20" rx="4" fill="#00504A"/>
+<text x="333.2" y="1165.0" font-size="11" fill="#9FF5E6" text-anchor="middle">En direct</text>
+<rect x="20" y="1179" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="1179" width="175.0" height="4" rx="2" fill="#5EEAD4"/>
+<circle cx="195" cy="1181" r="9" fill="#5EEAD4"/>
+<g color="#BEC9C5"><g transform="translate(20,1205.0) scale(0.8333333333333334)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></g></g>
+<text x="48" y="1220.0" font-size="14" fill="#E6EEEA">Volume de sortie</text>
+<text x="288.4" y="1220.0" font-size="14" fill="#E6EEEA" font-weight="bold" text-anchor="end">80 %</text>
+<rect x="296.4" y="1205.0" width="73.6" height="20" rx="4" fill="#00504A"/>
+<text x="333.2" y="1219.0" font-size="11" fill="#9FF5E6" text-anchor="middle">En direct</text>
+<rect x="20" y="1233" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="1233" width="140.0" height="4" rx="2" fill="#5EEAD4"/>
+<circle cx="160" cy="1235" r="9" fill="#5EEAD4"/>
+<g color="#8A9490"><g transform="translate(20,1267.0) scale(0.8333333333333334)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="#0B0F14"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="#0B0F14"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="7" cy="17" r="2.2" fill="#0B0F14"/></g></g>
+<text x="48" y="1273.0" font-size="14" fill="#8A9490">Aigus (EQ hautes</text>
+<text x="48" y="1291.0" font-size="14" fill="#8A9490">fréquences)</text>
+<text x="269.2" y="1282.0" font-size="14" fill="#8A9490" font-weight="bold" text-anchor="end">0 %</text>
+<rect x="277.2" y="1267.0" width="92.80000000000001" height="20" rx="4" fill="#93000A"/>
+<text x="323.6" y="1281.0" font-size="11" fill="#FFDAD6" text-anchor="middle">Non supporté</text>
+<rect x="20" y="1303" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="1303" width="175.0" height="4" rx="2" fill="#4A5A55"/>
+<circle cx="195" cy="1305" r="9" fill="#4A5A55"/>
+<text x="20" y="1334" font-size="12" fill="#BEC9C5">Le moteur ne prend pas encore ce réglage en charge. Ta</text>
+<text x="20" y="1351" font-size="12" fill="#BEC9C5">valeur est enregistrée pour cette voix et sera appliquée</text>
+<text x="20" y="1368" font-size="12" fill="#BEC9C5">dès que le moteur le permettra.</text>
+<g color="#8A9490"><g transform="translate(20,1405.0) scale(0.8333333333333334)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="#0B0F14"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="#0B0F14"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="7" cy="17" r="2.2" fill="#0B0F14"/></g></g>
+<text x="48" y="1411.0" font-size="14" fill="#8A9490">Graves (EQ basses</text>
+<text x="48" y="1429.0" font-size="14" fill="#8A9490">fréquences)</text>
+<text x="269.2" y="1420.0" font-size="14" fill="#8A9490" font-weight="bold" text-anchor="end">0 %</text>
+<rect x="277.2" y="1405.0" width="92.80000000000001" height="20" rx="4" fill="#93000A"/>
+<text x="323.6" y="1419.0" font-size="11" fill="#FFDAD6" text-anchor="middle">Non supporté</text>
+<rect x="20" y="1441" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="1441" width="175.0" height="4" rx="2" fill="#4A5A55"/>
+<circle cx="195" cy="1443" r="9" fill="#4A5A55"/>
+<text x="20" y="1472" font-size="12" fill="#BEC9C5">Le moteur ne prend pas encore ce réglage en charge. Ta</text>
+<text x="20" y="1489" font-size="12" fill="#BEC9C5">valeur est enregistrée pour cette voix et sera appliquée</text>
+<text x="20" y="1506" font-size="12" fill="#BEC9C5">dès que le moteur le permettra.</text>
+<g color="#8A9490"><g transform="translate(20,1535.0) scale(0.8333333333333334)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4.5-4.5"/><circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none"/></g></g>
+<text x="48" y="1550.0" font-size="14" fill="#8A9490">Vitesse / tempo</text>
+<text x="269.2" y="1550.0" font-size="14" fill="#8A9490" font-weight="bold" text-anchor="end">100 %</text>
+<rect x="277.2" y="1535.0" width="92.80000000000001" height="20" rx="4" fill="#93000A"/>
+<text x="323.6" y="1549.0" font-size="11" fill="#FFDAD6" text-anchor="middle">Non supporté</text>
+<rect x="20" y="1563" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="1563" width="234.5" height="4" rx="2" fill="#4A5A55"/>
+<circle cx="254" cy="1565" r="9" fill="#4A5A55"/>
+<text x="20" y="1594" font-size="12" fill="#BEC9C5">Le moteur ne prend pas encore ce réglage en charge. Ta</text>
+<text x="20" y="1611" font-size="12" fill="#BEC9C5">valeur est enregistrée pour cette voix et sera appliquée</text>
+<text x="20" y="1628" font-size="12" fill="#BEC9C5">dès que le moteur le permettra.</text>
+<g color="#8A9490"><g transform="translate(20,1657.0) scale(0.8333333333333334)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="#0B0F14"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="#0B0F14"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="7" cy="17" r="2.2" fill="#0B0F14"/></g></g>
+<text x="48" y="1672.0" font-size="14" fill="#8A9490">Formant</text>
+<text x="269.2" y="1672.0" font-size="14" fill="#8A9490" font-weight="bold" text-anchor="end">0 st</text>
+<rect x="277.2" y="1657.0" width="92.80000000000001" height="20" rx="4" fill="#93000A"/>
+<text x="323.6" y="1671.0" font-size="11" fill="#FFDAD6" text-anchor="middle">Non supporté</text>
+<rect x="20" y="1685" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="1685" width="175.0" height="4" rx="2" fill="#4A5A55"/>
+<circle cx="195" cy="1687" r="9" fill="#4A5A55"/>
+<text x="20" y="1716" font-size="12" fill="#BEC9C5">Le moteur ne prend pas encore ce réglage en charge. Ta</text>
+<text x="20" y="1733" font-size="12" fill="#BEC9C5">valeur est enregistrée pour cette voix et sera appliquée</text>
+<text x="20" y="1750" font-size="12" fill="#BEC9C5">dès que le moteur le permettra.</text>
+<rect x="0" y="1787" width="390" height="1" rx="0" fill="#3F4947"/>
+<g color="#BEC9C5"><g transform="translate(36.75,1799) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z"/></g></g>
+<text x="48.75" y="1847" font-size="12" fill="#BEC9C5" text-anchor="middle">Accueil</text>
+<rect x="114.25" y="1797" width="64" height="32" rx="16" fill="#334C49"/>
+<g color="#5EEAD4"><g transform="translate(134.25,1799) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="5" y2="10"/><line x1="12" y1="18" x2="12" y2="4"/><line x1="19" y1="18" x2="19" y2="13"/></g></g>
+<text x="146.25" y="1847" font-size="12" fill="#5EEAD4" text-anchor="middle">Voix</text>
+<g color="#BEC9C5"><g transform="translate(231.75,1799) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></g></g>
+<text x="243.75" y="1847" font-size="12" fill="#BEC9C5" text-anchor="middle">Réglages</text>
+<g color="#BEC9C5"><g transform="translate(329.25,1799) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3Z"/><path d="M4 17a3 3 0 0 1 3-3h13"/></g></g>
+<text x="341.25" y="1847" font-size="12" fill="#BEC9C5" text-anchor="middle">Guide</text>
+</svg>

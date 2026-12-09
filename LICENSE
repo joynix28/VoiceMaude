@@ -1,0 +1,152 @@
+# Licence VoiceMaude
+
+## Version française
+
+Copyright (c) 2026 Joy (joynix28)
+
+### 1. Libertés accordées
+
+L'utilisation de VoiceMaude est libre, y compris à des fins commerciales.
+Vous êtes libre de :
+
+- utiliser le logiciel, pour vous-même ou pour d'autres ;
+- le modifier et l'adapter à vos besoins ;
+- le redistribuer, gratuitement ou contre rémunération, sous forme modifiée
+  ou non, à condition de respecter les obligations ci-dessous.
+
+### 2. Attribution obligatoire
+
+Toute redistribution, publique ou privée, sous forme modifiée ou non, doit
+conserver et afficher clairement l'attribution suivante :
+
+> VoiceMaude — par Joy (joynix28), d'après Voracle par Foxy (fox3000foxy).
+
+L'attribution doit figurer dans le logiciel lui-même (par exemple dans un
+écran « À propos » ou un fichier de crédits) et dans tout document qui
+l'accompagne. Il est interdit de présenter VoiceMaude comme votre propre
+création, ou de supprimer ou masquer les mentions de Joy et de Foxy.
+
+### 3. Informer Joy en cas de distribution publique
+
+Si vous distribuez publiquement VoiceMaude ou une version modifiée (dépôt
+public, boutique d'applications, site de téléchargement, vidéo ou article
+qui en fait la promotion, etc.), merci d'en informer Joy (joynix28) —
+par exemple en ouvrant une issue sur le dépôt ou en la contactant via
+son profil GitHub : https://github.com/joynix28
+
+Il s'agit d'une demande de courtoisie, pas d'une condition bloquante :
+l'absence de notification ne retire pas les droits accordés par cette
+licence et ne constitue pas une violation de celle-ci. Joy souhaite
+simplement savoir où vit son projet.
+
+### 4. Remerciements
+
+VoiceMaude n'existerait pas sans Voracle, créé par Foxy (fox3000foxy).
+Merci à lui pour le moteur de conversion vocale locale, le travail de
+recherche et d'ingénierie qui l'accompagne, et pour avoir rendu ce code
+public. Si vous appréciez VoiceMaude, pensez à remercier aussi l'auteur
+original : https://github.com/fox3000foxy/Voracle
+
+### 5. Portée — ce que cette licence ne couvre pas
+
+Cette licence couvre le code de VoiceMaude (application Android,
+extensions de navigateur, scripts et documentation du dépôt).
+
+Elle ne couvre PAS :
+
+- les poids des modèles de conversion vocale (fichiers `.onnx` et
+  embeddings de voix `.f32`), qui restent soumis à leurs propres licences.
+  Voir `docs/model-licenses/` (NOTICE, Apache-2.0, CC-BY-SA-3.0, MIT) et
+  `MODELS.md`. En particulier, l'encodeur de locuteur (speaker encoder)
+  est sous licence CC BY-SA 3.0, pas Apache-2.0 ;
+- les marques, noms et visuels des voix du catalogue ;
+- les dépendances tierces (ONNX Runtime, Shizuku, RNNoise, Rubber Band,
+  PocketFFT…), chacune régie par sa propre licence.
+
+Redistribuer VoiceMaude avec les modèles impose de respecter aussi les
+licences des modèles et d'inclure le fichier NOTICE correspondant.
+
+### 6. Absence de garantie
+
+Le logiciel est fourni « tel quel », sans garantie d'aucune sorte,
+expresse ou implicite, y compris, sans s'y limiter, les garanties de
+qualité marchande, d'adéquation à un usage particulier et d'absence de
+contrefaçon. L'autrice ne pourra en aucun cas être tenue responsable de
+quelque dommage que ce soit, direct ou indirect, résultant de
+l'utilisation du logiciel.
+
+---
+
+## English version
+
+Copyright (c) 2026 Joy (joynix28)
+
+### 1. Permissions
+
+Use of VoiceMaude is free, including for commercial purposes. You are free
+to:
+
+- use the software, for yourself or for others;
+- modify and adapt it to your needs;
+- redistribute it, free of charge or for a fee, modified or unmodified,
+  provided you comply with the obligations below.
+
+### 2. Mandatory attribution
+
+Any redistribution, public or private, modified or unmodified, must keep
+and clearly display the following attribution:
+
+> VoiceMaude — by Joy (joynix28), based on Voracle by Foxy (fox3000foxy).
+
+The attribution must appear in the software itself (for example in an
+"About" screen or a credits file) and in any accompanying documentation.
+You must not present VoiceMaude as your own creation, or remove or hide
+the mentions of Joy and Foxy.
+
+### 3. Let Joy know if you distribute it publicly
+
+If you distribute VoiceMaude or a modified version publicly (public
+repository, app store, download site, video or article promoting it,
+etc.), please let Joy (joynix28) know — for example by opening an issue
+on the repository or contacting her via her GitHub profile:
+https://github.com/joynix28
+
+This is a courtesy request, not a blocking condition: not notifying her
+does not remove the rights granted by this license and is not a violation
+of it. Joy simply wants to know where her project lives.
+
+### 4. Thanks
+
+VoiceMaude would not exist without Voracle, created by Foxy
+(fox3000foxy). Thank you to him for the local voice conversion engine,
+the research and engineering work behind it, and for making that code
+public. If you enjoy VoiceMaude, please thank the original author too:
+https://github.com/fox3000foxy/Voracle
+
+### 5. Scope — what this license does not cover
+
+This license covers the VoiceMaude code (Android app, browser extensions,
+scripts and repository documentation).
+
+It does NOT cover:
+
+- the voice conversion model weights (`.onnx` files and voice embeddings
+  `.f32`), which remain under their own licenses. See
+  `docs/model-licenses/` (NOTICE, Apache-2.0, CC-BY-SA-3.0, MIT) and
+  `MODELS.md`. In particular, the speaker encoder is licensed under
+  CC BY-SA 3.0, not Apache-2.0;
+- the trademarks, names and artwork of the catalog voices;
+- third-party dependencies (ONNX Runtime, Shizuku, RNNoise, Rubber Band,
+  PocketFFT…), each governed by its own license.
+
+Redistributing VoiceMaude together with the models also requires
+complying with the model licenses and including the corresponding NOTICE
+file.
+
+### 6. No warranty
+
+The software is provided "as is", without warranty of any kind, express
+or implied, including but not limited to the warranties of
+merchantability, fitness for a particular purpose and non-infringement.
+The author shall not be liable for any damage whatsoever, direct or
+indirect, arising from the use of the software.

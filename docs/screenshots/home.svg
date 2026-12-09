@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1236" viewBox="0 0 390 1236" font-family="DejaVu Sans, system-ui, sans-serif">
+<title>VoiceMaude — Accueil (aperçu d'interface)</title>
+<rect width="390" height="1236" fill="#0B0F14"/>
+<rect x="0" y="0" width="390" height="36" rx="0" fill="#1E2A35"/>
+<rect x="0" y="0" width="4" height="36" rx="0" fill="#00D4B3"/>
+<text x="195.0" y="23" font-size="12" fill="#5EEAD4" text-anchor="middle">Aperçu d'interface — pas une capture de l'app installée</text>
+<text x="20" y="78" font-size="26" fill="#E6EEEA" font-weight="bold">VoiceMaude</text>
+<text x="20" y="99" font-size="13" fill="#BEC9C5">MICROPHONE VIRTUEL / ANDROID</text>
+<rect x="20" y="115" width="350" height="312" rx="24" fill="#212A35"/>
+<text x="38" y="155" font-size="24" fill="#E6EEEA">−</text>
+<text x="64" y="152" font-size="14" fill="#E6EEEA" font-weight="bold">0 st</text>
+<text x="102" y="155" font-size="24" fill="#E6EEEA">+</text>
+<g color="#BEC9C5"><g transform="translate(328,133) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor" stroke="none"/><line x1="15.5" y1="9" x2="21" y2="15"/><line x1="21" y1="9" x2="15.5" y2="15"/></g></g>
+<g color="#00D4B3"><g transform="translate(171.0,175) scale(2.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></g></g>
+<text x="195.0" y="251" font-size="20" fill="#E6EEEA" font-weight="bold" text-anchor="middle">Microphone virtuel</text>
+<text x="195.0" y="277" font-size="14" fill="#5EEAD4" text-anchor="middle">Arrêté</text>
+<rect x="38" y="295" width="314" height="76" rx="18" fill="#0B0F14" opacity="0.45"/>
+<line x1="50" y1="319" x2="340" y2="319" stroke="#00D4B3" stroke-width="2" stroke-linecap="round"/>
+<line x1="50" y1="347" x2="340" y2="347" stroke="#7C5CFF" stroke-width="2" stroke-linecap="round"/>
+<line x1="38" y1="384" x2="50" y2="384" stroke="#00D4B3" stroke-width="2"/>
+<text x="54" y="388" font-size="12" fill="#BEC9C5">Entrée (micro)</text>
+<line x1="38" y1="401" x2="50" y2="401" stroke="#7C5CFF" stroke-width="2"/>
+<text x="54" y="405" font-size="12" fill="#BEC9C5">Sortie (voix convertie)</text>
+<text x="20" y="464" font-size="13" fill="#5EEAD4" font-weight="bold">Voix actuelle</text>
+<rect x="20" y="472" width="350" height="72" rx="16" fill="#171E28"/>
+<g color="#5EEAD4"><g transform="translate(36,496) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="5" y2="10"/><line x1="12" y1="18" x2="12" y2="4"/><line x1="19" y1="18" x2="19" y2="13"/></g></g>
+<text x="72" y="514" font-size="16" fill="#E6EEEA" font-weight="bold">Skye</text>
+<rect x="219.0" y="488" width="135.0" height="40" rx="20" fill="#171E28" stroke="#88938F" stroke-width="1"/>
+<text x="286.5" y="513" font-size="14" fill="#5EEAD4" text-anchor="middle">Changer de voix</text>
+<text x="20" y="581" font-size="13" fill="#5EEAD4" font-weight="bold">Contrôles</text>
+<text x="20" y="604.0" font-size="14" fill="#E6EEEA">Volume d'entrée</text>
+<text x="288.4" y="604.0" font-size="14" fill="#E6EEEA" font-weight="bold" text-anchor="end">100 %</text>
+<rect x="296.4" y="589.0" width="73.6" height="20" rx="4" fill="#00504A"/>
+<text x="333.2" y="603.0" font-size="11" fill="#9FF5E6" text-anchor="middle">En direct</text>
+<rect x="20" y="617" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="617" width="175.0" height="4" rx="2" fill="#5EEAD4"/>
+<circle cx="195" cy="619" r="9" fill="#5EEAD4"/>
+<text x="20" y="658.0" font-size="14" fill="#E6EEEA">Volume de sortie</text>
+<text x="288.4" y="658.0" font-size="14" fill="#E6EEEA" font-weight="bold" text-anchor="end">80 %</text>
+<rect x="296.4" y="643.0" width="73.6" height="20" rx="4" fill="#00504A"/>
+<text x="333.2" y="657.0" font-size="11" fill="#9FF5E6" text-anchor="middle">En direct</text>
+<rect x="20" y="671" width="350" height="4" rx="2" fill="#3F4947"/>
+<rect x="20" y="671" width="140.0" height="4" rx="2" fill="#5EEAD4"/>
+<circle cx="160" cy="673" r="9" fill="#5EEAD4"/>
+<text x="20" y="726" font-size="13" fill="#5EEAD4" font-weight="bold">Réduction du bruit</text>
+<rect x="20" y="734" width="170" height="126" rx="16" fill="#171E28"/>
+<text x="32" y="761" font-size="13" fill="#E6EEEA" font-weight="bold">Entrée</text>
+<rect x="130" y="746" width="48" height="28" rx="14" fill="#3F4947" stroke="#88938F" stroke-width="1"/>
+<circle cx="144" cy="760" r="9" fill="#BEC9C5"/>
+<text x="32" y="795" font-size="13" fill="#E6EEEA">Intensité</text>
+<text x="178" y="795" font-size="13" fill="#E6EEEA" font-weight="bold" text-anchor="end">100 %</text>
+<rect x="32" y="804" width="146" height="4" rx="2" fill="#3F4947"/>
+<rect x="32" y="804" width="146.0" height="4" rx="2" fill="#5EEAD4"/>
+<circle cx="178" cy="806" r="8" fill="#5EEAD4"/>
+<rect x="32" y="828" width="73.6" height="20" rx="4" fill="#00504A"/>
+<text x="68.8" y="842" font-size="11" fill="#9FF5E6" text-anchor="middle">En direct</text>
+<rect x="200" y="734" width="170" height="126" rx="16" fill="#171E28"/>
+<text x="212" y="761" font-size="13" fill="#E6EEEA" font-weight="bold">Sortie</text>
+<rect x="310" y="746" width="48" height="28" rx="14" fill="#5EEAD4"/>
+<circle cx="344" cy="760" r="9" fill="#003734"/>
+<text x="212" y="795" font-size="13" fill="#E6EEEA">Intensité</text>
+<text x="358" y="795" font-size="13" fill="#E6EEEA" font-weight="bold" text-anchor="end">70 %</text>
+<rect x="212" y="804" width="146" height="4" rx="2" fill="#3F4947"/>
+<rect x="212" y="804" width="102.19999999999999" height="4" rx="2" fill="#5EEAD4"/>
+<circle cx="314" cy="806" r="8" fill="#5EEAD4"/>
+<rect x="212" y="828" width="73.6" height="20" rx="4" fill="#00504A"/>
+<text x="248.8" y="842" font-size="11" fill="#9FF5E6" text-anchor="middle">En direct</text>
+<text x="20" y="897" font-size="13" fill="#5EEAD4" font-weight="bold">Microphone physique</text>
+<rect x="20" y="905" width="350" height="56" rx="8" fill="#171E28"/>
+<text x="36" y="940" font-size="16" fill="#E6EEEA">Automatique</text>
+<path d="M 342 929 l 6 6 l 6 -6" fill="none" stroke="#BEC9C5" stroke-width="2" stroke-linecap="round"/>
+<rect x="20" y="985" width="350" height="48" rx="24" fill="#5EEAD4"/>
+<text x="195.0" y="1015" font-size="15" fill="#003734" font-weight="bold" text-anchor="middle">Configurer le micro virtuel</text>
+<rect x="20" y="1041" width="350" height="48" rx="24" fill="#0B0F14" stroke="#88938F" stroke-width="1"/>
+<text x="195.0" y="1071" font-size="15" fill="#5EEAD4" text-anchor="middle">Ouvrir le guide</text>
+<text x="20" y="1114" font-size="12" fill="#BEC9C5">Traitement 100 % local · VoxCore · Aucun audio n'est</text>
+<text x="20" y="1131" font-size="12" fill="#BEC9C5">envoyé en ligne.</text>
+<rect x="0" y="1164" width="390" height="1" rx="0" fill="#3F4947"/>
+<rect x="16.75" y="1174" width="64" height="32" rx="16" fill="#334C49"/>
+<g color="#5EEAD4"><g transform="translate(36.75,1176) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z"/></g></g>
+<text x="48.75" y="1224" font-size="12" fill="#5EEAD4" text-anchor="middle">Accueil</text>
+<g color="#BEC9C5"><g transform="translate(134.25,1176) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="5" y2="10"/><line x1="12" y1="18" x2="12" y2="4"/><line x1="19" y1="18" x2="19" y2="13"/></g></g>
+<text x="146.25" y="1224" font-size="12" fill="#BEC9C5" text-anchor="middle">Voix</text>
+<g color="#BEC9C5"><g transform="translate(231.75,1176) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></g></g>
+<text x="243.75" y="1224" font-size="12" fill="#BEC9C5" text-anchor="middle">Réglages</text>
+<g color="#BEC9C5"><g transform="translate(329.25,1176) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3Z"/><path d="M4 17a3 3 0 0 1 3-3h13"/></g></g>
+<text x="341.25" y="1224" font-size="12" fill="#BEC9C5" text-anchor="middle">Guide</text>
+</svg>

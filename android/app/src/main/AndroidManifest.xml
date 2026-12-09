@@ -1,0 +1,56 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Permissions amont conservées telles quelles -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- [UI] Ajouts VoiceMaude (voir MANIFEST-NOTES.md) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- [UI] L'appli n'a pas de sens sans micro -->
+    <uses-feature android:name="android.hardware.microphone" android:required="true" />
+    <queries>
+        <package android:name="com.dimowner.audiorecorder" />
+    </queries>
+    <application android:icon="@drawable/voracle_launcher" android:label="VoiceMaude" android:theme="@style/Theme.VoiceMaude.Splash">
+        <provider android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
+            android:multiprocess="false" android:exported="true" />
+        <service android:name=".VoracleAccessibilityService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/voracle_accessibility_service" />
+        </service>
+        <receiver android:name=".VirtualMicControls" android:exported="false" />
+        <service android:name=".ConversionService" android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <!-- [UI] Resynchro Shizuku après redémarrage : BootReceiver remet la
+             route en état (ré-armement seul si elle était armée, notification
+             « reconnecter » sinon) sans jamais démarrer la conversion.
+             Classe : com.joynix28.voicemaude.BootReceiver -->
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <!-- [UI] Bouton flottant déplaçable + promotion FGS (overlay 1x1 px).
+             Service foreground (notification persistante, même ID 1 que la
+             notification du micro virtuel). Nécessite SYSTEM_ALERT_WINDOW.
+             Classe : com.joynix28.voicemaude.FloatingButtonService -->
+        <service android:name=".FloatingButtonService" android:exported="false"
+            android:foregroundServiceType="microphone" />
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

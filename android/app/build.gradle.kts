@@ -1,0 +1,121 @@
+// VoiceMaude — module applicatif.
+// Propriétaire : agent Android UI.
+// Versions Compose/BOM alignées sur Androcord (gradle/libs.versions.toml vérifié
+// le 09/12/2026 : compose-bom 2026.06.01, material3 1.5.0-alpha14,
+// material-icons 1.7.8, navigation-compose 2.9.8, activity-compose 1.13.0,
+// core-ktx 1.19.0, lifecycle 2.11.0, splashscreen 1.2.0, coroutines 1.11.0,
+// kotlin 2.3.21, shizuku 13.1.5).
+// AGP volontairement conservé à 8.7.3 (amont, prouvé avec compileSdk 35 et le
+// build natif CMake) au lieu du 9.4.1 d'Androcord — voir NOTES-UI.md § versions.
+// Moteur natif : bloc externalNativeBuild/CMake repris tel quel de l'amont.
+
+plugins {
+    id("com.android.application") version "8.7.3"
+    id("org.jetbrains.kotlin.android") version "2.3.21"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.3.21"
+}
+
+android {
+    namespace = "com.joynix28.voicemaude"
+    compileSdk = 35
+    ndkVersion = "27.0.12077973"
+
+    defaultConfig {
+        applicationId = "com.joynix28.voicemaude"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0-voicemaude"
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+        // Chemins des dépendances natives, fournis par -P au build (amont).
+        // Valeurs vides = build natif en échec explicite, jamais silencieux.
+        externalNativeBuild {
+            cmake {
+                arguments(
+                    "-DORT_ANDROID_ROOT=${providers.gradleProperty("ortAndroidRoot").getOrElse("")}",
+                    "-DPOCKETFFT_ROOT=${providers.gradleProperty("pocketfftRoot").getOrElse("")}",
+                    "-DRNNOISE_ROOT=${providers.gradleProperty("rnnoiseRoot").getOrElse("")}",
+                    "-DRUBBERBAND_ROOT=${providers.gradleProperty("rubberbandRoot").getOrElse("")}",
+                    "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
+                )
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+    buildTypes {
+        debug {
+            isMinifyEnabled = false
+        }
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+        aidl = true // Fichiers AIDL amont (IVirtualMicRoute) conservés.
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlin {
+        jvmToolchain(17)
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            freeCompilerArgs.addAll(
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+            )
+        }
+    }
+}
+
+dependencies {
+    // AndroidX core
+    implementation("androidx.core:core-ktx:1.19.0")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.core:core-splashscreen:1.2.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
+    implementation("androidx.navigation:navigation-compose:2.9.8")
+
+    // Compose — BOM en verrouille les versions ; material3 épinglé hors BOM
+    // (la BOM 2026.06.01 contraint encore material3 à 1.4.0, qui n'expose pas
+    // la surface Expressive en public — cf. commentaire du catalogue Androcord).
+    implementation(platform("androidx.compose:compose-bom:2026.06.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3:1.5.0-alpha14")
+    implementation("androidx.compose.material:material-icons-extended:1.7.8")
+    implementation("androidx.graphics:graphics-shapes:1.0.1")
+    implementation("androidx.compose.animation:animation")
+    implementation("androidx.compose.runtime:runtime")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    // Coroutines
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    // Shizuku — liaison privilégiée du micro virtuel (amont, version conservée).
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+}

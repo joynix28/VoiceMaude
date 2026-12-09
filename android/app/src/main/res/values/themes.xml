@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  VoiceMaude — thèmes XML.
+  Propriétaire : agent Android UI.
+  L'UI est en Compose (VoiceMaudeTheme) ; ce thème XML ne sert qu'au
+  lancement (splash) et au fond de fenêtre avant que Compose prenne le relais.
+  Ne pas y mettre de couleurs d'UI : tout passe par MaterialTheme.colorScheme.
+-->
+<resources>
+    <!-- Thème réel de l'activité, appliqué après le splash via postSplashScreenTheme. -->
+    <style name="Theme.VoiceMaude" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/voicemaude_window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+    </style>
+
+    <!-- Thème de lancement (écran de démarrage). -->
+    <style name="Theme.VoiceMaude.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/voicemaude_window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/voracle_launcher</item>
+        <!-- NOTE (UI) : icône de lancement amont conservée telle quelle.
+             Renommer en voicemaude_launcher quand l'asset sera fourni (voir NOTES-UI.md). -->
+        <item name="windowSplashScreenAnimationDuration">800</item>
+        <item name="postSplashScreenTheme">@style/Theme.VoiceMaude</item>
+    </style>
+</resources>

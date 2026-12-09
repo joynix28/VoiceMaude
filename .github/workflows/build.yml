@@ -1,0 +1,231 @@
+# VoiceMaude — build Android (APK debug) + extensions
+#
+# C'EST LA VOIE DE BUILD. Le build local est impossible sur la machine de
+# développement (pas de JDK installé, et ce n'est pas prévu) : toute APK
+# VoiceMaude est produite par ce workflow GitHub Actions.
+#
+# Reprend le pattern Androcord (JDK 21 Temurin, assembleDebug, artefact,
+# release tag `latest` via softprops/action-gh-release@v2), adapté à
+# Voracle/VoiceMaude :
+#   - le workflow vit DANS le dépôt : on utilise actions/checkout (pas de
+#     téléchargement de tarball comme le faisait le workflow Androcord,
+#     qui vivait dans un dépôt séparé) ;
+#   - Gradle 8.9 est installé par gradle/gradle-build-action : le dépôt
+#     ne contient PAS de wrapper gradlew (le README amont dit
+#     « Use Gradle 8.9 ») ;
+#   - les modèles ONNX (~184 Mo) sont téléchargés depuis la release
+#     publique models-v1 de fox3000foxy/Voracle puis vérifiés par SHA-256
+#     avant le build (voir MODELS.md) ;
+#   - les extensions sont empaquetées en zip (Chromium MV3, Firefox MV2
+#     et Firefox MV3) quand leur dossier contient au moins manifest.json
+#     et background.js — un dossier incomplet ne produit pas de zip ;
+#   - les dépendances natives sont récupérées automatiquement quand une
+#     URL publique a été vérifiée (ONNX Runtime, PocketFFT, Rubber Band).
+#     EXCEPTION : RNNoise — voir l'étape « Check RNNoise » plus bas.
+#     Tant que vendor/rnnoise/ n'est pas fourni, le workflow s'arrête
+#     avec un message explicite au lieu de produire un build cassé.
+#
+# Versions imposées par android/app/build.gradle (ne pas changer sans
+# vérifier le build.gradle) : AGP 8.7.3, compileSdk 35, NDK
+# 27.0.12077973, CMake 3.22.1, Java 17, ABI arm64-v8a uniquement.
+name: Build VoiceMaude
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      MODELS_BASE: https://github.com/fox3000foxy/Voracle/releases/download/models-v1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages (plateforme 35, NDK, CMake)
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" \
+            "ndk;27.0.12077973" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
+
+      # ------------------------------------------------------------------
+      # Dépendances natives — URLs vérifiées en HTTP 200 le 09/12/2026.
+      # ------------------------------------------------------------------
+      - name: Fetch ONNX Runtime Android 1.26.0 AAR (Maven Central)
+        run: |
+          mkdir -p vendor/ort-android
+          curl -sfL "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.26.0/onnxruntime-android-1.26.0.aar" \
+            -o /tmp/onnxruntime-android-1.26.0.aar
+          ls -l /tmp/onnxruntime-android-1.26.0.aar
+          cd vendor/ort-android && unzip -o -q /tmp/onnxruntime-android-1.26.0.aar
+          test -f "jni/arm64-v8a/libonnxruntime.so" || { echo "ERREUR : libonnxruntime.so introuvable dans l'AAR"; exit 1; }
+          test -f "headers/onnxruntime_cxx_api.h" || { echo "ERREUR : onnxruntime_cxx_api.h introuvable dans l'AAR"; exit 1; }
+
+      - name: Fetch PocketFFT header (branche cpp, hayguen/pocketfft)
+        run: |
+          mkdir -p vendor/pocketfft
+          curl -sfL "https://raw.githubusercontent.com/hayguen/pocketfft/cpp/pocketfft_hdronly.h" \
+            -o vendor/pocketfft/pocketfft_hdronly.h
+          test -s vendor/pocketfft/pocketfft_hdronly.h
+
+      - name: Fetch Rubber Band 3.3.0 sources (breakfastquay.com)
+        run: |
+          mkdir -p vendor
+          curl -sfL "https://breakfastquay.com/files/releases/rubberband-3.3.0.tar.bz2" \
+            -o /tmp/rubberband-3.3.0.tar.bz2
+          tar -xjf /tmp/rubberband-3.3.0.tar.bz2 -C vendor
+          test -f "vendor/rubberband-3.3.0/single/RubberBandSingle.cpp" \
+            || { echo "ERREUR : single/RubberBandSingle.cpp introuvable dans l'archive Rubber Band — vérifier le contenu de l'archive"; exit 1; }
+
+      # ------------------------------------------------------------------
+      # RNNoise — BLOQUANT, aucune source automatique vérifiée.
+      # Le CMakeLists exige vendor/rnnoise/src/rnnoise_data.c (plus
+      # denoise.c, rnn.c, pitch.c, kiss_fft.c, celt_lpc.c, nnet.c,
+      # nnet_default.c, parse_lpcnet_weights.c, rnnoise_tables.c et
+      # include/rnnoise.h). Or :
+      #   - le fichier rnnoise_data.c est ABSENT de l'arbre master de
+      #     xiph/rnnoise (vérifié via l'API GitHub le 09/12/2026) :
+      #     un simple clone ne suffit pas, ce fichier est généré ;
+      #   - la tarball rnnoise-0.2 sur media.xiph.org répond 404.
+      # La « prepared RNNoise source tree » du README amont doit donc être
+      # fournie et committée sous vendor/rnnoise/ (ou déposée par un job
+      # en amont) avant que ce workflow puisse réussir. Voir MODELS.md /
+      # JOURNAL.md. Aucune URL n'a été inventée pour ce fichier.
+      # ------------------------------------------------------------------
+      - name: Check RNNoise prepared tree
+        run: |
+          if [ ! -f "vendor/rnnoise/src/rnnoise_data.c" ]; then
+            echo "::error::RNNoise manquant : vendor/rnnoise/src/rnnoise_data.c introuvable."
+            echo "Le fichier rnnoise_data.c n'existe ni dans le clone xiph/rnnoise ni dans une archive publique vérifiée."
+            echo "Fournir l'arbre RNNoise préparé sous vendor/rnnoise/ (src/*.c + include/rnnoise.h), puis relancer le workflow."
+            exit 1
+          fi
+          for f in denoise rnn pitch kiss_fft celt_lpc nnet nnet_default parse_lpcnet_weights rnnoise_tables; do
+            test -f "vendor/rnnoise/src/$f.c" || { echo "::error::vendor/rnnoise/src/$f.c manquant"; exit 1; }
+          done
+          test -f "vendor/rnnoise/include/rnnoise.h" || { echo "::error::vendor/rnnoise/include/rnnoise.h manquant"; exit 1; }
+
+      # ------------------------------------------------------------------
+      # Modèles ONNX — téléchargement depuis la release publique models-v1
+      # de fox3000foxy/Voracle (vérifiée le 09/12/2026, release id
+      # 474913579), reconstitution des parts de 20 Mio puis vérification
+      # taille + SHA-256 contre catalog/voices.json. Détail : MODELS.md.
+      # ------------------------------------------------------------------
+      - name: Download and verify models (models-v1)
+        run: |
+          mkdir -p android/app/src/main/assets/models_int8 /tmp/voicemaude-models
+          cd /tmp/voicemaude-models
+          for part in asr.onnx.part000 asr.onnx.part001 asr.onnx.part002 asr.onnx.part003 \
+                      dit.onnx.part000 dit.onnx.part001 dit.onnx.part002 \
+                      fbank.onnx.part000 gtm.onnx.part000 \
+                      vocos.onnx.part000 vocos.onnx.part001; do
+            curl -sfL "$MODELS_BASE/$part" -o "$part"
+          done
+          cat asr.onnx.part00*   > "$GITHUB_WORKSPACE/android/app/src/main/assets/models_int8/asr.onnx"
+          cat dit.onnx.part00*   > "$GITHUB_WORKSPACE/android/app/src/main/assets/models_int8/dit.onnx"
+          cat fbank.onnx.part000 > "$GITHUB_WORKSPACE/android/app/src/main/assets/models_int8/fbank.onnx"
+          cat gtm.onnx.part000   > "$GITHUB_WORKSPACE/android/app/src/main/assets/models_int8/gtm.onnx"
+          cat vocos.onnx.part00* > "$GITHUB_WORKSPACE/android/app/src/main/assets/models_int8/vocos.onnx"
+          python3 - "$GITHUB_WORKSPACE/catalog/voices.json" "$GITHUB_WORKSPACE/android/app/src/main/assets/models_int8" <<'EOF'
+          import hashlib, json, pathlib, sys
+          catalog = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          root = pathlib.Path(sys.argv[2])
+          for name, item in catalog["models"].items():
+              path = root / pathlib.Path(item["asset"]).name
+              data = path.read_bytes()
+              assert len(data) == item["size"], f"{name}: taille {len(data)} != {item['size']}"
+              digest = hashlib.sha256(data).hexdigest()
+              assert digest == item["sha256"], f"{name}: sha256 {digest} != {item['sha256']}"
+              print(f"OK {name}: {len(data)} octets, sha256 {digest[:16]}...")
+          print("Tous les modeles sont verifies.")
+          EOF
+
+      # ------------------------------------------------------------------
+      # Embeddings de voix — BLOQUANT tant qu'ils sont absents.
+      # Les 7 fichiers voices/*.f32 (1 024 o chacun) ne sont ni dans le
+      # dépôt cloné, ni dans la release models-v1. Sans eux, l'APK se
+      # compile mais les voix ne chargent pas. Piste à confirmer : les
+      # extraire de l'APK Voracle v1.0.1 publiée. Voir MODELS.md.
+      # ------------------------------------------------------------------
+      - name: Check voice embeddings
+        run: |
+          count=$(ls android/app/src/main/assets/voices/*.f32 2>/dev/null | wc -l)
+          if [ "$count" -ne 7 ]; then
+            echo "::error::Embeddings de voix manquants : $count/7 fichiers .f32 dans android/app/src/main/assets/voices/ (attendus : skye, sebastien, axel, harper, quinn, justus, solara)."
+            echo "Voir MODELS.md (section Embeddings) pour la procédure à confirmer."
+            exit 1
+          fi
+          echo "Embeddings OK : $count/7"
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          gradle :app:assembleDebug --stacktrace \
+            -PortAndroidRoot="$GITHUB_WORKSPACE/vendor/ort-android" \
+            -PpocketfftRoot="$GITHUB_WORKSPACE/vendor/pocketfft" \
+            -PrnnoiseRoot="$GITHUB_WORKSPACE/vendor/rnnoise" \
+            -PrubberbandRoot="$GITHUB_WORKSPACE/vendor/rubberband-3.3.0"
+
+      - name: Prepare APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/VoiceMaude-debug.apk
+          ls -lh dist/
+
+      - name: Package browser extensions (si dossiers complets)
+        run: |
+          # Un dossier d'extension n'est empaqueté que s'il contient au
+          # moins manifest.json + background.js : un manifeste seul ne
+          # fait pas une extension installable. Les trois paquets sont
+          # décrits dans extension/README.md (agent Code).
+          for ext in chromium firefox-mv2 firefox-mv3; do
+            if [ -f "extension/$ext/manifest.json" ] && [ -f "extension/$ext/background.js" ]; then
+              (cd "extension/$ext" && zip -r "$GITHUB_WORKSPACE/dist/voicemaude-$ext.zip" .)
+              echo "Extension $ext empaquetee."
+            else
+              echo "Extension $ext incomplete ou absente — pas de zip produit."
+            fi
+          done
+          ls -lh dist/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VoiceMaude-debug
+          path: dist/VoiceMaude-debug.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: VoiceMaude (latest build)
+          body: |
+            Dernière compilation automatique de VoiceMaude (APK debug, modèles models-v1 inclus).
+            Latest automatic VoiceMaude build (debug APK, models-v1 included).
+            Basé sur Voracle par Foxy (fox3000foxy) — voir LICENSE et MODELS.md.
+          prerelease: true
+          fail_on_unmatched_files: false
+          files: |
+            dist/VoiceMaude-debug.apk
+            dist/voicemaude-chromium.zip
+            dist/voicemaude-firefox-mv2.zip
+            dist/voicemaude-firefox-mv3.zip

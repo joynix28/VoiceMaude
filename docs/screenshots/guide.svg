@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="1929" viewBox="0 0 390 1929" font-family="DejaVu Sans, system-ui, sans-serif">
+<title>VoiceMaude — Guide d'installation (aperçu d'interface)</title>
+<rect width="390" height="1929" fill="#0B0F14"/>
+<rect x="0" y="0" width="390" height="36" rx="0" fill="#1E2A35"/>
+<rect x="0" y="0" width="4" height="36" rx="0" fill="#00D4B3"/>
+<text x="195.0" y="23" font-size="12" fill="#5EEAD4" text-anchor="middle">Aperçu d'interface — pas une capture de l'app installée</text>
+<text x="20" y="78" font-size="26" fill="#E6EEEA" font-weight="bold">Guide d'installation</text>
+<text x="20" y="99" font-size="13" fill="#BEC9C5">Choisis ta marque, suis les étapes</text>
+<rect x="20" y="115" width="75.0" height="32" rx="8" fill="#0B0F14" stroke="#3F4947" stroke-width="1"/>
+<text x="57.5" y="136" font-size="13" fill="#E6EEEA" text-anchor="middle">Samsung</text>
+<rect x="103.0" y="115" width="68.0" height="32" rx="8" fill="#334C49"/>
+<text x="137.0" y="136" font-size="13" fill="#CCE8E2" text-anchor="middle">Xiaomi</text>
+<rect x="179.0" y="115" width="61.0" height="32" rx="8" fill="#0B0F14" stroke="#3F4947" stroke-width="1"/>
+<text x="209.5" y="136" font-size="13" fill="#E6EEEA" text-anchor="middle">Pixel</text>
+<rect x="248.0" y="115" width="75.0" height="32" rx="8" fill="#0B0F14" stroke="#3F4947" stroke-width="1"/>
+<text x="285.5" y="136" font-size="13" fill="#E6EEEA" text-anchor="middle">OnePlus</text>
+<rect x="20" y="155" width="54.0" height="32" rx="8" fill="#0B0F14" stroke="#3F4947" stroke-width="1"/>
+<text x="47.0" y="176" font-size="13" fill="#E6EEEA" text-anchor="middle">Oppo</text>
+<rect x="20" y="199" width="350" height="412" rx="16" fill="#171E28"/>
+<text x="36" y="229" font-size="14" fill="#E6EEEA">1. Paramètres → Applis → VoiceMaude →</text>
+<text x="36" y="249" font-size="14" fill="#E6EEEA">autoriser « Paramètres restreints »</text>
+<text x="36" y="269" font-size="14" fill="#E6EEEA">(indispensable, sinon le service</text>
+<text x="36" y="289" font-size="14" fill="#E6EEEA">d'accessibilité reste bloqué).</text>
+<text x="36" y="329" font-size="14" fill="#E6EEEA">2. Installe Shizuku et démarre-le en mode</text>
+<text x="36" y="349" font-size="14" fill="#E6EEEA">ADB sans fil.</text>
+<text x="36" y="389" font-size="14" fill="#E6EEEA">3. Dans Shizuku, autorise VoiceMaude.</text>
+<text x="36" y="429" font-size="14" fill="#E6EEEA">4. Active le service d'accessibilité</text>
+<text x="36" y="449" font-size="14" fill="#E6EEEA">VoiceMaude.</text>
+<text x="36" y="489" font-size="14" fill="#E6EEEA">5. Paramètres → Applis → VoiceMaude →</text>
+<text x="36" y="509" font-size="14" fill="#E6EEEA">Économie de batterie → « Sans restriction</text>
+<text x="36" y="529" font-size="14" fill="#E6EEEA">», et active le démarrage automatique.</text>
+<text x="36" y="569" font-size="14" fill="#E6EEEA">6. Dans VoiceMaude, arme le micro virtuel</text>
+<text x="36" y="589" font-size="14" fill="#E6EEEA">puis lance l'enregistrement dans ton appli.</text>
+<rect x="20" y="623" width="350" height="222" rx="24" fill="#212A35"/>
+<g color="#5EEAD4"><g transform="translate(36,639) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="8 12.2 11 15.2 16.2 9.5"/></g></g>
+<text x="72" y="657" font-size="16" fill="#E6EEEA" font-weight="bold">Shizuku : le pont privilégié</text>
+<text x="36" y="683" font-size="14" fill="#BEC9C5">Le micro virtuel a besoin de Shizuku (mode</text>
+<text x="36" y="703" font-size="14" fill="#BEC9C5">ADB) pour injecter l'audio converti dans</text>
+<text x="36" y="723" font-size="14" fill="#BEC9C5">les applis. Installe Shizuku, démarre-le</text>
+<text x="36" y="743" font-size="14" fill="#BEC9C5">par ADB (sans fil ou via PC), puis autorise</text>
+<text x="36" y="763" font-size="14" fill="#BEC9C5">VoiceMaude dans Shizuku.</text>
+<rect x="36" y="781" width="318" height="48" rx="24" fill="#212A35" stroke="#88938F" stroke-width="1"/>
+<text x="195.0" y="811" font-size="14" fill="#5EEAD4" text-anchor="middle">Ouvrir Shizuku</text>
+<rect x="20" y="857" width="350" height="322" rx="24" fill="#433390"/>
+<g color="#5EEAD4"><g transform="translate(36,873) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l7.5 2.8v5.2c0 5-3.2 8.7-7.5 10-4.3-1.3-7.5-5-7.5-10V5.3Z"/></g></g>
+<text x="72" y="891" font-size="16" fill="#E6EEEA" font-weight="bold">Xiaomi : « Paramètres restreints</text>
+<text x="72" y="911" font-size="16" fill="#E6EEEA" font-weight="bold">»</text>
+<text x="36" y="933" font-size="14" fill="#BEC9C5">Sur Xiaomi (MIUI / HyperOS), une appli</text>
+<text x="36" y="953" font-size="14" fill="#BEC9C5">installée hors Play Store ne peut pas</text>
+<text x="36" y="973" font-size="14" fill="#BEC9C5">activer un service d'accessibilité tant que</text>
+<text x="36" y="993" font-size="14" fill="#BEC9C5">les « Paramètres restreints » ne sont pas</text>
+<text x="36" y="1013" font-size="14" fill="#BEC9C5">autorisés : Paramètres → Applis →</text>
+<text x="36" y="1033" font-size="14" fill="#BEC9C5">VoiceMaude → autoriser « Paramètres</text>
+<text x="36" y="1053" font-size="14" fill="#BEC9C5">restreints » (menu ⋮ en haut à droite sur</text>
+<text x="36" y="1073" font-size="14" fill="#BEC9C5">certaines versions). Sans cette étape,</text>
+<text x="36" y="1093" font-size="14" fill="#BEC9C5">Shizuku ne peut pas démarrer le micro</text>
+<text x="36" y="1113" font-size="14" fill="#BEC9C5">virtuel.</text>
+<rect x="36" y="1131" width="318" height="48" rx="24" fill="#433390" stroke="#88938F" stroke-width="1"/>
+<text x="195.0" y="1161" font-size="14" fill="#5EEAD4" text-anchor="middle">Ouvrir les paramètres de VoiceMaude</text>
+<rect x="20" y="1191" width="350" height="222" rx="24" fill="#212A35"/>
+<g color="#5EEAD4"><g transform="translate(36,1207) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.8-1.2"/></g></g>
+<text x="72" y="1225" font-size="16" fill="#E6EEEA" font-weight="bold">Service d'accessibilité</text>
+<text x="36" y="1251" font-size="14" fill="#BEC9C5">Le micro virtuel passe par le service</text>
+<text x="36" y="1271" font-size="14" fill="#BEC9C5">d'accessibilité VoiceMaude, qui ouvre le</text>
+<text x="36" y="1291" font-size="14" fill="#BEC9C5">micro physique quand une appli enregistre.</text>
+<text x="36" y="1311" font-size="14" fill="#BEC9C5">Active-le dans Paramètres → Accessibilité →</text>
+<text x="36" y="1331" font-size="14" fill="#BEC9C5">VoiceMaude.</text>
+<rect x="36" y="1349" width="318" height="48" rx="24" fill="#212A35" stroke="#88938F" stroke-width="1"/>
+<text x="195.0" y="1379" font-size="14" fill="#5EEAD4" text-anchor="middle">Ouvrir les paramètres d'accessibilité</text>
+<rect x="20" y="1425" width="350" height="202" rx="24" fill="#212A35"/>
+<g color="#5EEAD4"><g transform="translate(36,1441) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="17" height="8" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="5.5" y1="11" x2="5.5" y2="13"/><line x1="9" y1="11" x2="9" y2="13"/><line x1="12.5" y1="11" x2="12.5" y2="13"/><line x1="16" y1="11" x2="16" y2="13"/></g></g>
+<text x="72" y="1459" font-size="16" fill="#E6EEEA" font-weight="bold">Batterie : ne pas optimiser</text>
+<text x="36" y="1485" font-size="14" fill="#BEC9C5">Pour que la conversion continue en</text>
+<text x="36" y="1505" font-size="14" fill="#BEC9C5">arrière-plan et après un redémarrage,</text>
+<text x="36" y="1525" font-size="14" fill="#BEC9C5">désactive l'optimisation de la batterie</text>
+<text x="36" y="1545" font-size="14" fill="#BEC9C5">pour VoiceMaude et pour Shizuku.</text>
+<rect x="36" y="1563" width="318" height="48" rx="24" fill="#212A35" stroke="#88938F" stroke-width="1"/>
+<text x="195.0" y="1593" font-size="14" fill="#5EEAD4" text-anchor="middle">Ouvrir les paramètres de batterie</text>
+<rect x="20" y="1639" width="350" height="202" rx="24" fill="#212A35"/>
+<g color="#5EEAD4"><g transform="translate(36,1655) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5Z"/><path d="M3.5 13.5L12 18l8.5-4.5"/></g></g>
+<text x="72" y="1673" font-size="16" fill="#E6EEEA" font-weight="bold">Affichage par-dessus les autres</text>
+<text x="72" y="1693" font-size="16" fill="#E6EEEA" font-weight="bold">applis</text>
+<text x="36" y="1715" font-size="14" fill="#BEC9C5">Autorise VoiceMaude à s'afficher par-dessus</text>
+<text x="36" y="1735" font-size="14" fill="#BEC9C5">les autres applis pour garder le bouton</text>
+<text x="36" y="1755" font-size="14" fill="#BEC9C5">flottant et les contrôles accessibles</text>
+<text x="36" y="1775" font-size="14" fill="#BEC9C5">pendant un appel ou un enregistrement.</text>
+<rect x="36" y="1793" width="318" height="48" rx="24" fill="#212A35" stroke="#88938F" stroke-width="1"/>
+<text x="195.0" y="1823" font-size="14" fill="#5EEAD4" text-anchor="middle">Ouvrir le réglage d'affichage</text>
+<rect x="0" y="1857" width="390" height="1" rx="0" fill="#3F4947"/>
+<g color="#BEC9C5"><g transform="translate(36.75,1869) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3 Z"/></g></g>
+<text x="48.75" y="1917" font-size="12" fill="#BEC9C5" text-anchor="middle">Accueil</text>
+<g color="#BEC9C5"><g transform="translate(134.25,1869) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="18" x2="5" y2="10"/><line x1="12" y1="18" x2="12" y2="4"/><line x1="19" y1="18" x2="19" y2="13"/></g></g>
+<text x="146.25" y="1917" font-size="12" fill="#BEC9C5" text-anchor="middle">Voix</text>
+<g color="#BEC9C5"><g transform="translate(231.75,1869) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></g></g>
+<text x="243.75" y="1917" font-size="12" fill="#BEC9C5" text-anchor="middle">Réglages</text>
+<rect x="309.25" y="1867" width="64" height="32" rx="16" fill="#334C49"/>
+<g color="#5EEAD4"><g transform="translate(329.25,1869) scale(1.0)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3Z"/><path d="M4 17a3 3 0 0 1 3-3h13"/></g></g>
+<text x="341.25" y="1917" font-size="12" fill="#5EEAD4" text-anchor="middle">Guide</text>
+</svg>
