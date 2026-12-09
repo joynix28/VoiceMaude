@@ -86,7 +86,7 @@
     <string name="settings_open_battery">Désactiver l’optimisation de la batterie</string>
     <string name="settings_open_overlay">Autoriser l’affichage par-dessus</string>
     <string name="settings_about">À propos</string>
-    <string name="settings_about_body">VoiceMaude 1.0.0-voicemaude\nMoteur VoxCore (MeanVC2 + Vocos), conversion 100 % locale, 48 kHz par blocs de 20 ms.\nBasé sur Voracle (fox3000foxy), licence libre — voir le guide.</string>
+    <string name="settings_about_body">VoiceMaude 1.0.1-voicemaude\nMoteur VoxCore (MeanVC2 + Vocos), conversion 100 % locale, 48 kHz par blocs de 20 ms.\nBasé sur Voracle (fox3000foxy), licence libre — voir le guide.</string>
 
     <!-- Guide / onboarding -->
     <string name="guide_title">Guide d’installation</string>

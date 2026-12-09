@@ -47,5 +47,13 @@ data class EngineSnapshot(
     val shizuku: ShizukuState,
 ) {
     val isRunning: Boolean get() = localActive || virtualState == VirtualMicState.ACTIVE
-    val statusText: String get() = if (localActive || virtualState != VirtualMicState.OFF) status else engineStatus
+    // Affiche l'erreur d'armement même quand la route est retombée OFF :
+    // sinon l'écran d'accueil montre le dernier état VoxCore et masque la
+    // raison réelle (Shizuku, accessibilité, AudioPolicy…).
+    val statusText: String
+        get() = when {
+            localActive || virtualState != VirtualMicState.OFF -> status
+            status.isNotBlank() && status != "Ready" && status != "Stopped" -> status
+            else -> engineStatus
+        }
 }
