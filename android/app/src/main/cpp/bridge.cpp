@@ -91,7 +91,7 @@ struct Stream {
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_fox3000foxy_voracle_ConversionService_open(
+Java_com_joynix28_voicemaude_ConversionService_open(
     JNIEnv* env, jclass, jstring path, jfloatArray target, jint rate
 ) {
     if (env->GetArrayLength(target) != 256) {
@@ -115,7 +115,7 @@ Java_com_fox3000foxy_voracle_ConversionService_open(
 }
 
 extern "C" JNIEXPORT jfloatArray JNICALL
-Java_com_fox3000foxy_voracle_ConversionService_convert(
+Java_com_joynix28_voicemaude_ConversionService_convert(
     JNIEnv* env, jclass, jlong address, jfloatArray input, jint steps, jboolean voice,
     jboolean pre, jboolean post, jfloat preStrength, jfloat postStrength, jfloat pitch
 ) {
@@ -141,12 +141,12 @@ Java_com_fox3000foxy_voracle_ConversionService_convert(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_fox3000foxy_voracle_ConversionService_close(JNIEnv*, jclass, jlong address) {
+Java_com_joynix28_voicemaude_ConversionService_close(JNIEnv*, jclass, jlong address) {
     delete reinterpret_cast<Stream*>(address);
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_fox3000foxy_voracle_ConversionService_setOutputRate(
+Java_com_joynix28_voicemaude_ConversionService_setOutputRate(
     JNIEnv* env, jclass, jlong address, jint rate) {
     try {
         reinterpret_cast<Stream*>(address)->set_output_rate(rate);
