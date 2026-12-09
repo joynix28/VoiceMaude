@@ -147,7 +147,7 @@ object VoiceCatalogAdapter : VoiceCatalogProvider {
                 }
                 ImportResult.Imported(profile.copy(reference = reference).toVoiceEntry())
             }
-            is VoiceImportResult.Failure -> ImportResult.Failed(result.error.message)
+            is VoiceImportResult.Failure -> ImportResult.Failed(result.error.message ?: "Échec de l'import.")
         }
     }
 
