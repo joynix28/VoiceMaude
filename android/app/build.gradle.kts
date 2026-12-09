@@ -10,20 +10,20 @@
 // Moteur natif : bloc externalNativeBuild/CMake repris tel quel de l'amont.
 
 plugins {
-    id("com.android.application") version "8.7.3"
+    id("com.android.application") version "9.4.1"
     id("org.jetbrains.kotlin.android") version "2.3.21"
     id("org.jetbrains.kotlin.plugin.compose") version "2.3.21"
 }
 
 android {
     namespace = "com.joynix28.voicemaude"
-    compileSdk = 35
+    compileSdk = 37
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.joynix28.voicemaude"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0-voicemaude"
         ndk {
