@@ -1,17 +1,13 @@
 // VoiceMaude — adaptateur entre l'UI Compose et le moteur Java amont.
-// ATTENTION PACKAGE : ce fichier vit dans ui/engine/ mais déclare le package
-// com.fox3000foxy.voracle — le même que ConversionService / VirtualMicControls /
-// VoracleAccessibilityService — car leurs membres sont package-private Java et
-// ne sont accessibles qu'à ce package (Kotlin respecte cette visibilité).
-// Corrige le 09/12/2026 : il déclarait com.joynix28.voicemaude, donc
-// ConversionService et al. étaient introuvables (run CI 48415279530).
-// Si le moteur est re-packagé ailleurs, adapter la déclaration `package`
-// de CE fichier (et les imports EngineAdapter dans MainActivity et
-// OnboardingScreen) en conséquence.
+// ATTENTION PACKAGE : ce fichier déclare volontairement le package racine
+// com.joynix28.voicemaude — le même que ConversionService / VirtualMicControls /
+// VoiceMaudeAccessibilityService — car leurs membres sont package-private
+// Java et ne sont accessibles qu'à ce package (Kotlin respecte cette
+// visibilité). L'UI (com.joynix28.voicemaude.ui.*) ne voit que VoiceEngine.
 // Logique reprise telle quelle de MainActivity.java (amont) : mêmes codes de
 // requête, mêmes séquences arm/stop, même attente de 8 s avant arm.
 
-package com.fox3000foxy.voracle
+package com.joynix28.voicemaude
 
 import android.Manifest
 import android.app.Activity
@@ -262,7 +258,7 @@ class EngineAdapter : VoiceEngine {
     }
 
     override fun isAccessibilityEnabled(context: Context): Boolean =
-        VoracleAccessibilityService.available()
+        VoiceMaudeAccessibilityService.available()
 
     override fun isIgnoringBatteryOptimizations(context: Context): Boolean {
         val power = context.getSystemService(PowerManager::class.java) ?: return false

@@ -51,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.fox3000foxy.voracle.EngineAdapter
+import com.joynix28.voicemaude.EngineAdapter
 import com.joynix28.voicemaude.R
 import com.joynix28.voicemaude.ui.components.StepCard
 import com.joynix28.voicemaude.ui.engine.ShizukuState

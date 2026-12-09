@@ -16,7 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.fox3000foxy.voracle.EngineAdapter
+import com.joynix28.voicemaude.EngineAdapter
 import com.joynix28.voicemaude.ui.engine.VoiceCatalogProvider
 import com.joynix28.voicemaude.ui.engine.VoiceProfileStore
 import com.joynix28.voicemaude.ui.engine.VoiceSettings

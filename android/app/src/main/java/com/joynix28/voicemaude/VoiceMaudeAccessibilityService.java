@@ -1,4 +1,4 @@
-package com.fox3000foxy.voracle;
+package com.joynix28.voicemaude;
 
 import android.accessibilityservice.AccessibilityService;
 import android.media.AudioFormat;
@@ -16,7 +16,7 @@ import java.io.FileInputStream;
 import java.io.EOFException;
 import java.util.concurrent.TimeUnit;
 
-public final class VoracleAccessibilityService extends AccessibilityService {
+public final class VoiceMaudeAccessibilityService extends AccessibilityService {
     private static final String TAG = "VoracleA11y";
     private static final ArrayBlockingQueue<short[]> pcmQueue = new ArrayBlockingQueue<>(8);
     private static volatile boolean connected;

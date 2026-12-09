@@ -1,4 +1,5 @@
-package com.fox3000foxy.voracle;
+package com.joynix28.voicemaude;
+
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -27,8 +28,8 @@ import java.io.IOException;
 
 public final class ConversionService extends Service {
     static final String PREFERENCES = "conversion";
-    static final String START_VIRTUAL = "com.fox3000foxy.voracle.START_VIRTUAL";
-    static final String STOP = "com.fox3000foxy.voracle.STOP";
+    static final String START_VIRTUAL = "com.joynix28.voicemaude.START_VIRTUAL";
+    static final String STOP = "com.joynix28.voicemaude.STOP";
     private static final String CHANNEL = "conversion_quiet_v2";
     private static final int RATE = 48000;
     private static final int BLOCK = 960;
@@ -293,7 +294,7 @@ public final class ConversionService extends Service {
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
                     .setBufferSizeInBytes(Math.max(micBuffer, BLOCK * Short.BYTES * 8));
             if (virtual) {
-                if (!VoracleAccessibilityService.available())
+                if (!VoiceMaudeAccessibilityService.available())
                     throw new IOException("Enable Voracle accessibility service first");
             } else {
                 mic = recorder.build();
@@ -357,7 +358,7 @@ public final class ConversionService extends Service {
                 }
                 int read;
                 if (virtual) {
-                    short[] a11yBlock = VoracleAccessibilityService.nextBlock();
+                    short[] a11yBlock = VoiceMaudeAccessibilityService.nextBlock();
                     System.arraycopy(a11yBlock, 0, pcm, 0, BLOCK);
                     read = BLOCK;
                 } else if (privilegedMic != null) {

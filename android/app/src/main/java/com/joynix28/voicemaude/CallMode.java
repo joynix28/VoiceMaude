@@ -101,16 +101,14 @@ public final class CallMode extends BroadcastReceiver {
         Context app = context.getApplicationContext();
         String state = intent.getStringExtra(TelephonyManager.EXTRA_STATE);
         Log.i(TAG, "PHONE_STATE → " + state);
-        switch (state == null ? "" : state) {
-            case TelephonyManager.EXTRA_STATE_OFFHOOK:
-            case TelephonyManager.EXTRA_STATE_RINGING:
-                onCallStarted(app);
-                break;
-            case TelephonyManager.EXTRA_STATE_IDLE:
-                onCallEnded(app);
-                break;
-            default:
-                break;
+        // Ne pas utiliser un switch sur les constantes TelephonyManager :
+        // avec les stubs du SDK 36, ce ne sont plus des expressions constantes
+        // pour javac (« constant string expression required »).
+        if (TelephonyManager.EXTRA_STATE_OFFHOOK.equals(state)
+                || TelephonyManager.EXTRA_STATE_RINGING.equals(state)) {
+            onCallStarted(app);
+        } else if (TelephonyManager.EXTRA_STATE_IDLE.equals(state)) {
+            onCallEnded(app);
         }
     }
 

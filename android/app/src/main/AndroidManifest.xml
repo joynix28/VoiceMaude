@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- [UI] Mode Appel : classification SIM vs VoIP (CallMode). -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <!-- [UI] L'appli n'a pas de sens sans micro -->
     <uses-feature android:name="android.hardware.microphone" android:required="true" />
     <queries>
@@ -19,7 +21,7 @@
             android:authorities="${applicationId}.shizuku"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
             android:multiprocess="false" android:exported="true" />
-        <service android:name=".VoracleAccessibilityService"
+        <service android:name=".VoiceMaudeAccessibilityService"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="true">
             <intent-filter>
@@ -38,6 +40,13 @@
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <!-- [UI] Mode Appel (VoIP seulement, voir CallMode.java) : écoute
+             PHONE_STATE pour armer/démarrer la conversion au bon moment. -->
+        <receiver android:name=".CallMode" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
             </intent-filter>
         </receiver>
         <!-- [UI] Bouton flottant déplaçable + promotion FGS (overlay 1x1 px).
