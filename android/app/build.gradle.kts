@@ -1,12 +1,12 @@
 // VoiceMaude — module applicatif.
-// Propriétaire : agent Android UI.
 // Versions Compose/BOM alignées sur Androcord (gradle/libs.versions.toml vérifié
 // le 09/12/2026 : compose-bom 2026.06.01, material3 1.5.0-alpha14,
 // material-icons 1.7.8, navigation-compose 2.9.8, activity-compose 1.13.0,
-// core-ktx 1.19.0, lifecycle 2.11.0, splashscreen 1.2.0, coroutines 1.11.0,
-// kotlin 2.3.21, shizuku 13.1.5).
-// AGP volontairement conservé à 8.7.3 (amont, prouvé avec compileSdk 35 et le
-// build natif CMake) au lieu du 9.4.1 d'Androcord — voir NOTES-UI.md § versions.
+// splashscreen 1.2.0, coroutines 1.11.0, kotlin 2.3.21, shizuku 13.1.5).
+// EXCEPTION 09/12/2026 : core-ktx 1.18.0 et lifecycle 2.10.0 au lieu de
+// 1.19.0 / 2.11.0 — ces dernieres exigent compileSdk 37, et la plateforme
+// android-37 n'existe pas sur le runner (que android-37.0/37.1/37.2).
+// compileSdk 36 / targetSdk 36, AGP 9.4.1, Gradle 9.6.1.
 // Moteur natif : bloc externalNativeBuild/CMake repris tel quel de l'amont.
 
 plugins {
@@ -17,7 +17,7 @@ plugins {
 
 android {
     namespace = "com.joynix28.voicemaude"
-    compileSdk = 37
+    compileSdk = 36
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
@@ -89,12 +89,12 @@ android {
 
 dependencies {
     // AndroidX core
-    implementation("androidx.core:core-ktx:1.19.0")
+    implementation("androidx.core:core-ktx:1.18.0")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-splashscreen:1.2.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("androidx.navigation:navigation-compose:2.9.8")
 
     // Compose — BOM en verrouille les versions ; material3 épinglé hors BOM
