@@ -164,6 +164,22 @@ fun SettingsScreen(
             description = stringResource(R.string.settings_virtual_notice_desc),
         )
 
+        // ─── Interface ───────────────────────────────────────────────────
+        SectionTitle(stringResource(R.string.settings_interface))
+        SettingSwitch(
+            label = stringResource(R.string.settings_floating_button),
+            checked = settingsSnapshot.floatingButton,
+            onCheckedChange = { engine.setFloatingButton(context, it) },
+            description = stringResource(R.string.settings_floating_button_desc),
+        )
+        Spacer(Modifier.height(8.dp))
+        SettingSwitch(
+            label = stringResource(R.string.settings_auto_restart),
+            checked = settingsSnapshot.autoRestart,
+            onCheckedChange = { settings.setAutoRestart(it) },
+            description = stringResource(R.string.settings_auto_restart_desc),
+        )
+
         // ─── Système ─────────────────────────────────────────────────────
         SectionTitle(stringResource(R.string.settings_system))
         OutlinedButton(

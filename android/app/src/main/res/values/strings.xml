@@ -81,13 +81,18 @@
     <string name="settings_virtual_notice">Notification de contrôle du micro virtuel</string>
     <string name="settings_virtual_notice_desc">Garde les boutons du micro virtuel dans les notifications.</string>
     <string name="settings_system">Système</string>
+    <string name="settings_interface">Interface</string>
+    <string name="settings_floating_button">Bouton flottant</string>
+    <string name="settings_floating_button_desc">Affiche un bouton pour activer ou couper le micro virtuel sans rouvrir l’app.</string>
+    <string name="settings_auto_restart">Redémarrage automatique</string>
+    <string name="settings_auto_restart_desc">Réarme le micro virtuel après un redémarrage du téléphone, si l’autorisation est toujours valide.</string>
     <string name="settings_open_app_settings">Paramètres de l’application</string>
     <string name="settings_open_accessibility">Paramètres d’accessibilité</string>
     <string name="settings_open_battery">Désactiver l’optimisation de la batterie</string>
     <string name="settings_open_overlay">Autoriser l’affichage par-dessus</string>
     <string name="settings_about">À propos</string>
     <string name="settings_about_github">Voir le code sur GitHub</string>
-    <string name="settings_about_body">VoiceMaude 1.0.10\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
+    <string name="settings_about_body">VoiceMaude 1.0.11\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
 
     <!-- Guide / onboarding -->
     <string name="guide_title">Guide d’installation</string>

@@ -415,6 +415,13 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
                 throw new IllegalStateException("Virtual track not initialized");
 
             track.play();
+            // Petit pré-roll de silence : le temps que le moteur produise
+            // ses premiers blocs, l'appli cible ne doit pas retomber sur le
+            // micro physique. Sans ça, on entendait le début de la voix
+            // réelle avant la conversion.
+            short[] preRoll = new short[1920];
+            for (int i = 0; i < 5; i++)
+                track.write(preRoll, 0, preRoll.length, AudioTrack.WRITE_BLOCKING);
             Log.i(TAG, "Virtual injector started uid=" + uid
                     + " address=" + routeAddress + " trackState=" + track.getPlayState());
             source = input;
@@ -551,6 +558,17 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
             Thread.currentThread().interrupt();
         } finally {
             running = false;
+            // Queue de silence à l'arrêt : si l'appli cible enregistre encore
+            // quelques dizaines de millisecondes, elle reçoit du silence au
+            // lieu de repasser sur le micro physique.
+            try {
+                if (track.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
+                    short[] tail = new short[1920];
+                    long until = System.nanoTime() + 200_000_000L;
+                    while (System.nanoTime() < until)
+                        track.write(tail, 0, tail.length, AudioTrack.WRITE_BLOCKING);
+                }
+            } catch (RuntimeException ignored) {}
             close(source);
             track.release();
             try { unregister.invoke(manager, policy); } catch (Exception ignored) {}

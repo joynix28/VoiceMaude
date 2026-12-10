@@ -54,6 +54,9 @@ interface VoiceEngine {
     /** Arrête le micro virtuel (et la capture). */
     fun stopVirtualMic(context: Context)
 
+    /** Active/désactive le bouton flottant. False si l'overlay n'est pas autorisé. */
+    fun setFloatingButton(context: Context, enabled: Boolean): Boolean
+
     /** Bascule l'écoute locale ; sans effet si le micro virtuel est inactif. */
     fun toggleMonitor(context: Context): Boolean
 

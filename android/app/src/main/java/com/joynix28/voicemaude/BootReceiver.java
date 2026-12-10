@@ -37,8 +37,22 @@ public final class BootReceiver extends BroadcastReceiver {
     }
 
     private void handleBoot(Context app) {
+        android.content.SharedPreferences prefs =
+                app.getSharedPreferences(ConversionService.PREFERENCES, Context.MODE_PRIVATE);
+        if (!prefs.getBoolean("autoRestart", true)) {
+            Log.i(TAG, "Auto-restart disabled — boot handling skipped");
+            return;
+        }
         boolean wasArmed = VirtualMicControls.wasArmedBeforeReboot(app);
         Log.i(TAG, "BOOT_COMPLETED wasArmed=" + wasArmed);
+        if (prefs.getBoolean("floatingButton", false)
+                && FloatingButtonService.canShowOverlay(app)) {
+            try {
+                FloatingButtonService.start(app);
+            } catch (RuntimeException failure) {
+                Log.w(TAG, "Floating button could not start at boot", failure);
+            }
+        }
 
         // Attente bornée : au boot, Shizuku peut ne pas encore répondre.
         boolean binderUp = false;

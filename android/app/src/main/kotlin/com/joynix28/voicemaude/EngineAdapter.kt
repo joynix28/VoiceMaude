@@ -70,6 +70,29 @@ class EngineAdapter : VoiceEngine {
 
     override fun showVirtualControls(context: Context) {
         VirtualMicControls.show(context, null)
+        if (prefs(context).getBoolean(VoiceSettings.KEY_FLOATING_BUTTON, false) &&
+            FloatingButtonService.canShowOverlay(context)
+        ) {
+            FloatingButtonService.start(context)
+        }
+    }
+
+    override fun setFloatingButton(context: Context, enabled: Boolean): Boolean {
+        val prefs = prefs(context)
+        if (!enabled) {
+            prefs.edit().putBoolean(VoiceSettings.KEY_FLOATING_BUTTON, false).apply()
+            FloatingButtonService.stop(context)
+            return true
+        }
+        if (!FloatingButtonService.canShowOverlay(context)) {
+            // La permission est un geste système : on l'ouvre et on ne
+            // prétend pas que le bouton est actif.
+            FloatingButtonService.openOverlaySettings(context)
+            return false
+        }
+        prefs.edit().putBoolean(VoiceSettings.KEY_FLOATING_BUTTON, true).apply()
+        FloatingButtonService.start(context)
+        return true
     }
 
     override fun snapshot(context: Context): EngineSnapshot {

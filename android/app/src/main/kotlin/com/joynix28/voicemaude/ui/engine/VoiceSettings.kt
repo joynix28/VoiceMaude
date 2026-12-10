@@ -33,6 +33,8 @@ data class SettingsSnapshot(
     val outputRateHz: Int,
     val monitor: Boolean,
     val virtualNotice: Boolean,
+    val floatingButton: Boolean,
+    val autoRestart: Boolean,
     val inputDeviceId: Int,
     val onboardingDone: Boolean,
 )
@@ -59,6 +61,8 @@ class VoiceSettings(context: Context) {
         const val KEY_BASS = "bass"
         const val KEY_MONITOR = "monitor"
         const val KEY_VIRTUAL_NOTICE = "virtualNotice"
+        const val KEY_FLOATING_BUTTON = "floatingButton"
+        const val KEY_AUTO_RESTART = "autoRestart"
         const val KEY_INPUT_DEVICE_ID = "inputDeviceId"
         const val KEY_VOICE_ENABLED = "voice"
 
@@ -79,6 +83,8 @@ class VoiceSettings(context: Context) {
         const val DEFAULT_BUFFER_MS = 350
         const val DEFAULT_OUTPUT_RATE_HZ = 48000
         const val DEFAULT_INPUT_DEVICE_ID = -1
+        const val DEFAULT_FLOATING_BUTTON = false
+        const val DEFAULT_AUTO_RESTART = true
     }
 
     private val prefs: SharedPreferences =
@@ -107,6 +113,8 @@ class VoiceSettings(context: Context) {
         ),
         monitor = prefs.getBoolean(KEY_MONITOR, false),
         virtualNotice = prefs.getBoolean(KEY_VIRTUAL_NOTICE, false),
+        floatingButton = prefs.getBoolean(KEY_FLOATING_BUTTON, DEFAULT_FLOATING_BUTTON),
+        autoRestart = prefs.getBoolean(KEY_AUTO_RESTART, DEFAULT_AUTO_RESTART),
         inputDeviceId = prefs.getInt(KEY_INPUT_DEVICE_ID, DEFAULT_INPUT_DEVICE_ID),
         onboardingDone = prefs.getBoolean(KEY_ONBOARDING_DONE, false),
     )
@@ -139,6 +147,8 @@ class VoiceSettings(context: Context) {
     fun setTreble(db: Int) = apply { prefs.edit().putInt(KEY_TREBLE, db.coerceIn(-12, 12)).apply(); refresh() }
     fun setBass(db: Int) = apply { prefs.edit().putInt(KEY_BASS, db.coerceIn(-12, 12)).apply(); refresh() }
     fun setVirtualNotice(enabled: Boolean) = apply { prefs.edit().putBoolean(KEY_VIRTUAL_NOTICE, enabled).apply(); refresh() }
+    fun setFloatingButton(enabled: Boolean) = apply { prefs.edit().putBoolean(KEY_FLOATING_BUTTON, enabled).apply(); refresh() }
+    fun setAutoRestart(enabled: Boolean) = apply { prefs.edit().putBoolean(KEY_AUTO_RESTART, enabled).apply(); refresh() }
     fun setInputDeviceId(id: Int) = apply { prefs.edit().putInt(KEY_INPUT_DEVICE_ID, id).apply(); refresh() }
     fun setOnboardingDone(done: Boolean) = apply { prefs.edit().putBoolean(KEY_ONBOARDING_DONE, done).apply(); refresh() }
 
