@@ -134,9 +134,10 @@ ne correspond pas à `catalog/voices.json`.
 
 ## Embeddings de voix — récupérés et vérifiés (09/12/2026 ~21h35)
 
-Le catalogue contient 15 voix : les 7 voix d'origine (Skye, Sebastien,
-Axel, Harper, Quinn, Justus, Solara), 6 variantes dérivées (Malo, Noé,
-Tristan, Lina, Maëlle, Zoé) et 2 voix françaises Piper (Siwis, Tom). Chaque voix a un embedding de 1 024 octets (`voices/<id>.f32`),
+Le catalogue contient 11 voix proposées : les 7 voix d'origine (Skye,
+Sebastien, Axel, Harper, Quinn, Justus, Solara) et 4 voix françaises
+Piper (Siwis, Jessica, Tom, Pierre). Six anciennes variantes interpolées
+restent dans le fichier pour compatibilité mais sont masquées. Chaque voix a un embedding de 1 024 octets (`voices/<id>.f32`),
 SHA-256 listés dans `catalog/voices.json`.
 
 **Source confirmée : l'APK Voracle v1.0.1 publiée.** L'APK

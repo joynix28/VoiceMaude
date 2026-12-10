@@ -76,6 +76,10 @@ object VoiceCatalog {
             val voices = buildList {
                 for (i in 0 until voicesJson.length()) {
                     val v = voicesJson.getJSONObject(i)
+                    // Variantes interpolées masquées : on ne les propose plus
+                    // dans le sélecteur, mais elles restent chargeables pour
+                    // les profils déjà enregistrés.
+                    if (v.optBoolean("hidden", false)) continue
                     val embedding = v.getJSONObject("embedding")
                     val vocoder = v.getJSONObject("vocoder")
                     val size = embedding.getLong("size")

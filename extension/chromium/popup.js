@@ -22,7 +22,7 @@ refresh();
 
 const voiceSelector = document.querySelector("#voice");
 fetch(chrome.runtime.getURL("wasm/assets/voices.json")).then(r=>r.json()).then(async catalog=>{
- for(const voice of catalog.voices) voiceSelector.add(new Option(voice.name,voice.id));
+ for(const voice of catalog.voices) { if (voice.hidden) continue; voiceSelector.add(new Option(voice.name,voice.id)); }
  const {selectedVoice} = await chrome.storage.local.get({selectedVoice:"skye"});
  voiceSelector.value=selectedVoice;
  voiceSelector.onchange=()=>chrome.storage.local.set({selectedVoice:voiceSelector.value});

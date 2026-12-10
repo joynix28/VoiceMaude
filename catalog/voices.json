@@ -149,7 +149,7 @@
           0.45
         ]
       },
-      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée. (variante interpolée, masquée : qualité non garantie)",
       "embedding": {
         "asset": "voices/malo.f32",
         "size": 1024,
@@ -159,7 +159,8 @@
         "type": "vocos",
         "asset": "models_int8/vocos.onnx",
         "sample_rate": 16000
-      }
+      },
+      "hidden": true
     },
     {
       "id": "noe",
@@ -177,7 +178,7 @@
           0.35
         ]
       },
-      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée. (variante interpolée, masquée : qualité non garantie)",
       "embedding": {
         "asset": "voices/noe.f32",
         "size": 1024,
@@ -187,7 +188,8 @@
         "type": "vocos",
         "asset": "models_int8/vocos.onnx",
         "sample_rate": 16000
-      }
+      },
+      "hidden": true
     },
     {
       "id": "tristan",
@@ -205,7 +207,7 @@
           0.6
         ]
       },
-      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée. (variante interpolée, masquée : qualité non garantie)",
       "embedding": {
         "asset": "voices/tristan.f32",
         "size": 1024,
@@ -215,7 +217,8 @@
         "type": "vocos",
         "asset": "models_int8/vocos.onnx",
         "sample_rate": 16000
-      }
+      },
+      "hidden": true
     },
     {
       "id": "lina",
@@ -233,7 +236,7 @@
           0.4
         ]
       },
-      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée. (variante interpolée, masquée : qualité non garantie)",
       "embedding": {
         "asset": "voices/lina.f32",
         "size": 1024,
@@ -243,7 +246,8 @@
         "type": "vocos",
         "asset": "models_int8/vocos.onnx",
         "sample_rate": 16000
-      }
+      },
+      "hidden": true
     },
     {
       "id": "maelle",
@@ -261,7 +265,7 @@
           0.6
         ]
       },
-      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée. (variante interpolée, masquée : qualité non garantie)",
       "embedding": {
         "asset": "voices/maelle.f32",
         "size": 1024,
@@ -271,7 +275,8 @@
         "type": "vocos",
         "asset": "models_int8/vocos.onnx",
         "sample_rate": 16000
-      }
+      },
+      "hidden": true
     },
     {
       "id": "zoe",
@@ -289,7 +294,7 @@
           0.5
         ]
       },
-      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée. (variante interpolée, masquée : qualité non garantie)",
       "embedding": {
         "asset": "voices/zoe.f32",
         "size": 1024,
@@ -299,7 +304,8 @@
         "type": "vocos",
         "asset": "models_int8/vocos.onnx",
         "sample_rate": 16000
-      }
+      },
+      "hidden": true
     },
     {
       "id": "siwis",
@@ -340,6 +346,54 @@
         "asset": "voices/tom.f32",
         "size": 1024,
         "sha256": "d1a26acb18d4de38c07eb166679d4e00db6a7066fecd5c8a2cbc9410331b02a7"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
+    },
+    {
+      "id": "jessica",
+      "name": "Jessica",
+      "engine": "meanvc2",
+      "gender": "female",
+      "source": {
+        "kind": "piper_tts",
+        "model": "fr_FR-upmc-medium",
+        "speaker": "jessica",
+        "license": "MIT",
+        "url": "https://huggingface.co/rhasspy/piper-voices"
+      },
+      "description": "Voix française féminine issue de Piper UPMC (jessica, MIT), embedding MeanVC2.",
+      "embedding": {
+        "asset": "voices/jessica.f32",
+        "size": 1024,
+        "sha256": "ee5c3141c43cb1cf49c1dbbcf7de5b2d4305c26f7ac528fba0ba0b6b0462475a"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
+    },
+    {
+      "id": "pierre",
+      "name": "Pierre",
+      "engine": "meanvc2",
+      "gender": "male",
+      "source": {
+        "kind": "piper_tts",
+        "model": "fr_FR-upmc-medium",
+        "speaker": "pierre",
+        "license": "MIT",
+        "url": "https://huggingface.co/rhasspy/piper-voices"
+      },
+      "description": "Voix française masculine issue de Piper UPMC (pierre, MIT), embedding MeanVC2.",
+      "embedding": {
+        "asset": "voices/pierre.f32",
+        "size": 1024,
+        "sha256": "5cbf22885bbc937c39dc7cbf5958d218a6991d8c8593aa117da5ce7df0eeb5bc"
       },
       "vocoder": {
         "type": "vocos",

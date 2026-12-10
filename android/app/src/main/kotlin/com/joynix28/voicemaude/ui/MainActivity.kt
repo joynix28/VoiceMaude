@@ -45,6 +45,15 @@ class MainActivity : ComponentActivity() {
 
         // Reprend MainActivity.java : précharge VoxCore + active la voix.
         settings.ensureVoiceEnabled()
+        // Les six anciennes variantes interpolées sont masquées. Si l'une
+        // était sélectionnée avant la mise à jour, on retombe sur Skye.
+        val legacyInterpolated = setOf("malo", "noe", "tristan", "lina", "maelle", "zoe")
+        if (settings.snapshot.value.voiceId in legacyInterpolated ||
+            settings.snapshot.value.profileId in legacyInterpolated
+        ) {
+            settings.setVoiceId("skye")
+            settings.setProfileId("skye")
+        }
         engine.preload(applicationContext)
         keepSplash = false
 

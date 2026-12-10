@@ -1,10 +1,12 @@
 # VoiceMaude
 
 Conversion vocale locale, en temps réel, par MeanVC2 et Vocos.
-Choisis l'une des **quinze voix** : les sept originales (Skye, Sébastien,
-Axel, Harper, Quinn, Justus, Solara), six variantes dérivées (Malo,
-Noé, Tristan, Lina, Maëlle, Zoé) et deux voix françaises Piper
-(Siwis, Tom). Ta voix réelle est convertie sur ton
+Choisis l'une des **onze voix** : les sept originales (Skye, Sébastien,
+Axel, Harper, Quinn, Justus, Solara) et quatre voix françaises Piper
+(Siwis, Jessica, Tom, Pierre). Six anciennes variantes interpolées
+restent dans le catalogue pour compatibilité mais ne sont plus
+proposées, car une interpolation linéaire d'embeddings peut dégrader
+le réalisme. Ta voix réelle est convertie sur ton
 appareil, avant d'être envoyée à l'application ou au site qui utilise
 ton micro.
 
@@ -18,7 +20,7 @@ persistante, bouton flottant, et mode Appel inspiré d'Androcord.
 > préparation. **Aucune APK ni extension n'a encore été publiée et rien
 > n'a été compilé** (ni en local ni en CI) : le premier build CI
 > démarrera dès que ce dépôt sera poussé sur GitHub.
-> Modèles ONNX (184 Mo), embeddings des 15 voix et RNNoise sont
+> Modèles ONNX (184 Mo), embeddings des voix et RNNoise sont
 > désormais récupérés et vérifiés (voir « Limites honnêtes »).
 > Ce README décrit le fonctionnement visé ; les liens de
 > téléchargement ci-dessous pointeront vers la première release dès
@@ -49,7 +51,7 @@ persistante, bouton flottant, et mode Appel inspiré d'Androcord.
   dans un micro virtuel que les applications voient comme un micro
   classique. Dans le navigateur, l'extension ajoute un micro
   « VoiceMaude Virtual Microphone » dans la liste des micros du site.
-- **Quinze voix incluses**, avec réglages en direct : hauteur (pitch
+- **Onze voix incluses**, avec réglages en direct : hauteur (pitch
   −12 à +12 demi-tons), volumes d'entrée/sortie, réduction de bruit
   RNNoise (avant/après conversion), étapes ODE.
 - **Notification persistante** de contrôle du micro virtuel et
@@ -67,7 +69,7 @@ persistante, bouton flottant, et mode Appel inspiré d'Androcord.
 > des écrans, pas le rendu réel sur le Xiaomi 15.
 
 - **Accueil** — [docs/screenshots/home.svg](docs/screenshots/home.svg) : état par défaut (Skye, « Arrêté », pitch 0 st, entrée 100 %, sortie 80 %, RNNoise entrée off / sortie on, bouton « Configurer le micro virtuel »).
-- **Voix** — [docs/screenshots/voices.svg](docs/screenshots/voices.svg) : les 15 voix du catalogue, Skye « Actuelle », réglages de la voix (hauteur, gains, graves/aigus).
+- **Voix** — [docs/screenshots/voices.svg](docs/screenshots/voices.svg) : les 11 voix proposées, Skye « Actuelle », réglages de la voix (hauteur, gains, graves/aigus).
 - **Réglages** — [docs/screenshots/settings.svg](docs/screenshots/settings.svg) : 48 kHz, étapes ODE 2, buffer 350 ms, Système, À propos.
 - **Guide** — [docs/screenshots/guide.svg](docs/screenshots/guide.svg) : marque Xiaomi sélectionnée, étapes Xiaomi + 5 cartes.
 
@@ -181,17 +183,18 @@ audio du modem n'est pas accessible.
 
 ## Voix custom / Import MP3
 
-Les sept voix d'origine sont conservées. Six variantes (Malo, Noé,
-Tristan, Lina, Maëlle, Zoé) sont dérivées par interpolation de leurs
-embeddings. Siwis et Tom sont deux voix françaises générées avec Piper
-(MIT), puis encodées par l’encodeur locuteur MeanVC2. Ce sont des
-timbres synthétiques, pas des identités réelles. Le catalogue reste extensible (un embedding
+Les sept voix d'origine sont conservées. Les six variantes (Malo, Noé, Tristan, Lina, Maëlle, Zoé) sont
+masquées : elles étaient obtenues par interpolation linéaire, ce qui
+peut produire des timbres artificiels. Siwis, Jessica, Tom et Pierre
+sont quatre voix françaises générées avec Piper (MIT), puis encodées
+par l’encodeur locuteur MeanVC2. Ce sont des timbres synthétiques, pas
+des identités réelles. Le catalogue reste extensible (un embedding
 `voices/<id>.f32` de 1 024 octets + une entrée dans `voices.json`).
 
 Tu peux aussi importer un fichier MP3/WAV comme **profil custom par
 transformation** :
 
-- voix source parmi les quinze + hauteur, volumes, RNNoise, étapes ODE,
+- voix source parmi les onze + hauteur, volumes, RNNoise, étapes ODE,
   sauvegardés sous un nom ;
 - le fichier importé sert de **référence d'écoute** (comparaison A/B à
   l'oreille) pour régler la transformation.
@@ -306,7 +309,7 @@ Les modèles ne sont pas versionnés dans le dépôt. Détail complet
   sera poussé sur GitHub.
 - **Modèles, embeddings et RNNoise — récupérés le 09/12/2026 :**
   modèles ONNX 5/5 (184 Mo, SHA vérifiés contre `catalog/voices.json`),
-  embeddings des 15 voix (7 d'origine, 6 variantes, 2 Piper)
+  embeddings des voix (7 d'origine, 6 variantes, 2 Piper)
   v1.0.1), arbre RNNoise préparé sous `vendor/rnnoise/`
   (`src/rnnoise_data.c` présent, archive Debian vérifiée). Les modèles
   `.onnx` ne sont pas versionnés : le workflow les télécharge et
@@ -414,7 +417,7 @@ VoiceMaude ne les couvre pas. Voir `docs/model-licenses/` et
 - `extension/chromium/` : extension Manifest V3 (Chrome, Edge, Brave…)
 - `extension/firefox-mv2/` et `extension/firefox-mv3/` : extensions
   Firefox (MV2 recommandée, MV3 = Firefox 128+)
-- `catalog/voices.json` : catalogue des 5 modèles + 15 voix (tailles,
+- `catalog/voices.json` : catalogue des 5 modèles + 17 entrées (11 proposées) (tailles,
   SHA-256)
 - `docs/model-licenses/` : licences des modèles (NOTICE, Apache-2.0,
   CC-BY-SA-3.0, MIT)
