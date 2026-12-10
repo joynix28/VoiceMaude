@@ -80,6 +80,38 @@ fun GuideScreen(engine: VoiceEngine) {
         )
         Spacer(Modifier.height(16.dp))
 
+        // ─── Démarrage rapide ────────────────────────────────────────────
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ),
+            shape = MaterialTheme.shapes.extraLarge,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    androidx.compose.material3.Icon(
+                        Icons.Outlined.Verified,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    Spacer(modifier = Modifier.padding(6.dp))
+                    Text(
+                        text = stringResource(R.string.guide_quick_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.guide_quick_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+
         // ─── Choix de la marque ──────────────────────────────────────────
         Row(modifier = Modifier.fillMaxWidth()) {
             for (candidate in Brand.entries) {

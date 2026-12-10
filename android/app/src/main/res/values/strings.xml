@@ -87,11 +87,16 @@
     <string name="settings_open_overlay">Autoriser l’affichage par-dessus</string>
     <string name="settings_about">À propos</string>
     <string name="settings_about_github">Voir le code sur GitHub</string>
-    <string name="settings_about_body">VoiceMaude 1.0.5\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
+    <string name="settings_about_body">VoiceMaude 1.0.6\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
 
     <!-- Guide / onboarding -->
     <string name="guide_title">Guide d’installation</string>
     <string name="guide_subtitle">Choisis ta marque, suis les étapes</string>
+    <string name="guide_quick_title">Démarrage en 4 étapes</string>
+    <string name="guide_quick_body">1. Installe Shizuku et démarre-le en ADB.
+2. Autorise VoiceMaude dans Shizuku.
+3. Active le service d’accessibilité VoiceMaude.
+4. Appuie sur « Tester ma voix » pour vérifier, puis active le micro virtuel.</string>
     <string name="guide_brand_samsung">Samsung</string>
     <string name="guide_brand_xiaomi">Xiaomi</string>
     <string name="guide_brand_pixel">Pixel</string>

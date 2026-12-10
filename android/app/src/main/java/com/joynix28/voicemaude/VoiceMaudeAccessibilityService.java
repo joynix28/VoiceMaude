@@ -152,6 +152,22 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
                     }
                     mic.setPreferredDevice(preferred);
                     selectedDevice = wantedDevice;
+                    AudioManager audio = getSystemService(AudioManager.class);
+                    boolean bluetooth = preferred != null
+                            && (preferred.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                            || preferred.getType() == AudioDeviceInfo.TYPE_BLE_HEADSET);
+                    try {
+                        if (bluetooth) {
+                            audio.startBluetoothSco();
+                            audio.setBluetoothScoOn(true);
+                        } else if (audio.isBluetoothScoOn()) {
+                            audio.stopBluetoothSco();
+                            audio.setBluetoothScoOn(false);
+                        }
+                    } catch (RuntimeException ignored) {
+                        // Certains OEM refusent SCO hors appel : le micro
+                        // système reste utilisable en secours.
+                    }
                     Log.i(TAG, "Requested input device=" + wantedDevice
                             + (preferred == null ? " (auto)" : " (" + preferred.getType() + ")"));
                 }

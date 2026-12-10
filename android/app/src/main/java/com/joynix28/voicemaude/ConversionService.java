@@ -305,8 +305,22 @@ public final class ConversionService extends Service {
                 int deviceId = settings.getInt("inputDeviceId", -1);
                 if (deviceId != -1) {
                     android.media.AudioManager audio = getSystemService(android.media.AudioManager.class);
-                    for (android.media.AudioDeviceInfo device : audio.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS))
-                        if (device.getId() == deviceId) mic.setPreferredDevice(device);
+                    for (android.media.AudioDeviceInfo device : audio.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)) {
+                        if (device.getId() == deviceId) {
+                            mic.setPreferredDevice(device);
+                            boolean bluetooth = device.getType() == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                                    || device.getType() == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET;
+                            try {
+                                if (bluetooth) {
+                                    audio.startBluetoothSco();
+                                    audio.setBluetoothScoOn(true);
+                                } else if (audio.isBluetoothScoOn()) {
+                                    audio.stopBluetoothSco();
+                                    audio.setBluetoothScoOn(false);
+                                }
+                            } catch (RuntimeException ignored) {}
+                        }
+                    }
                 }
             }
             speaker = createPlaybackTrack(outputRate, settings.getInt("buffer", 150));
