@@ -408,7 +408,7 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
             AudioTrack.Builder output = new AudioTrack.Builder()
                     .setAudioFormat(format)
                     .setAudioAttributes(attrs.build())
-                    .setBufferSizeInBytes(SAMPLE_RATE * 4 / 12); // ~83 ms de sécurité
+                    .setBufferSizeInBytes(SAMPLE_RATE * 4 / 10); // 100 ms, tampon stable
             AudioTrack.Builder.class.getMethod("setContext", Context.class).invoke(output, context);
             track = output.build();
             if (track == null || track.getState() != AudioTrack.STATE_INITIALIZED)
@@ -420,10 +420,7 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
             source = input;
             running = true;
             AudioTrack sink = track;
-            new Thread(() -> {
-                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
-                write(sink, input, manager, unregister, builtPolicy);
-            }, "voicemaude-injector").start();
+            new Thread(() -> write(sink, input, manager, unregister, builtPolicy), "virtual-mic").start();
         } catch (Exception error) {
             if (track != null) track.release();
             unregister.invoke(manager, builtPolicy);
@@ -448,11 +445,10 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
     private void write(AudioTrack track, ParcelFileDescriptor input, AudioManager manager,
                        Method unregister, Object policy) {
         // Quality-first: retain speech instead of truncating bursts.
-        // 240 ms of 20 ms PCM packets, with bounded producer backpressure.
-        ArrayBlockingQueue<byte[]> audio = new ArrayBlockingQueue<>(12);
+        // 2 seconds of 20 ms PCM packets, with bounded producer backpressure.
+        ArrayBlockingQueue<byte[]> audio = new ArrayBlockingQueue<>(24);
         final java.util.concurrent.atomic.AtomicLong discarded = new java.util.concurrent.atomic.AtomicLong();
         Thread reader = new Thread(() -> {
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
             try (DataInputStream data = new DataInputStream(new ParcelFileDescriptor.AutoCloseInputStream(input))) {
                 while (running) {
                     byte[] packet = new byte[1920];
@@ -495,21 +491,21 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
         try {
             long startup = System.nanoTime();
             long waitUntil = startup + 5_000_000_000L;
-            while (running && audio.size() < 8 && System.nanoTime() < waitUntil)
+            while (running && audio.size() < 12 && System.nanoTime() < waitUntil)
                 Thread.sleep(5);
             if (!running) return;
             if (audio.isEmpty()) throw new IllegalStateException("No converted PCM within 5 seconds");
             Log.i(TAG, "Injector initial prebuffer=" + audio.size()
                     + " startupWaitMs=" + (System.nanoTime() - startup) / 1_000_000);
             while (running) {
-                if (!playing && audio.size() >= 8) playing = true;
+                if (!playing && audio.size() >= 12) playing = true;
                 byte[] packet = playing ? audio.poll() : null;
                 if (packet != null) { received++; receivedSamples += packet.length / 2; }
                 else {
                     missing++;
                     if (playing) { playing = false; gaps++; }
                 }
-                if (audio.size() >= 10) queueHigh++;
+                if (audio.size() >= 20) queueHigh++;
                 boolean hasSignal = false;
                 for (int i = 0; i < 960; i++) {
                     short value = packet == null ? 0 :

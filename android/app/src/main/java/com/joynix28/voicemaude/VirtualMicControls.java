@@ -394,13 +394,12 @@ public final class VirtualMicControls extends BroadcastReceiver {
 
     private static final class Output {
         private final ParcelFileDescriptor.AutoCloseOutputStream pipe;
-        private final ArrayBlockingQueue<byte[]> queue = new ArrayBlockingQueue<>(8);
+        private final ArrayBlockingQueue<byte[]> queue = new ArrayBlockingQueue<>(5);
         private final Thread worker;
 
         Output(ParcelFileDescriptor file) {
             pipe = new ParcelFileDescriptor.AutoCloseOutputStream(file);
             worker = new Thread(() -> {
-                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
                 long forwarded = 0, bytes = 0;
                 try {
                     while (!Thread.currentThread().isInterrupted()) {

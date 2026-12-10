@@ -27,7 +27,7 @@ struct Stream {
     bool postEnabled = false;
 
     Stream(const char* directory, const float* speaker, int rate)
-        : core(voracle_create(directory, speaker, 2, stepsAtCreation), voracle_destroy), resampler(rate) {
+        : core(voracle_create(directory, speaker, 1, stepsAtCreation), voracle_destroy), resampler(rate) {
         if (!core) throw std::runtime_error(voracle_last_error());
     }
 

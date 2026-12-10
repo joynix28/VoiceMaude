@@ -250,7 +250,7 @@ public final class ConversionService extends Service {
                 .setAudioFormat(new AudioFormat.Builder().setSampleRate(rate)
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .setEncoding(AudioFormat.ENCODING_PCM_FLOAT).build())
-                .setBufferSizeInBytes(Math.max(minimum, rate * Float.BYTES * bufferMs / 1000))
+                .setBufferSizeInBytes(Math.max(minimum, rate * Float.BYTES * 400 / 1000))
                 .build();
         if (track.getState() != AudioTrack.STATE_INITIALIZED) {
             track.release();
@@ -263,9 +263,6 @@ public final class ConversionService extends Service {
     }
 
     private void stream() {
-        // Priorité audio : le thread de conversion ne doit pas être préempté
-        // par les tâches UI/arrière-plan, sinon un bloc arrive en retard.
-        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
         AudioRecord mic = null;
         DataInputStream privilegedMic = null;
         AudioTrack speaker = null;
@@ -296,7 +293,7 @@ public final class ConversionService extends Service {
                     .setAudioFormat(new AudioFormat.Builder().setSampleRate(RATE)
                             .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-                    .setBufferSizeInBytes(Math.max(micBuffer, BLOCK * Short.BYTES * 4));
+                    .setBufferSizeInBytes(Math.max(micBuffer, BLOCK * Short.BYTES * 8));
             if (virtual) {
                 if (!VoiceMaudeAccessibilityService.available())
                     throw new IOException("Enable Voracle accessibility service first");
@@ -323,7 +320,7 @@ public final class ConversionService extends Service {
                     }
                 }
             }
-            speaker = createPlaybackTrack(outputRate, settings.getInt("buffer", 150));
+            speaker = createPlaybackTrack(outputRate, settings.getInt("buffer", 350));
             if ((mic != null && mic.getState() != AudioRecord.STATE_INITIALIZED) ||
                     speaker.getState() != AudioTrack.STATE_INITIALIZED)
                 throw new IOException("Audio initialization failed");
@@ -352,7 +349,7 @@ public final class ConversionService extends Service {
                     // Prepare playback before switching the native resampler.
                     try {
                         AudioTrack replacement = createPlaybackTrack(requestedRate,
-                                settings.getInt("buffer", 150));
+                                settings.getInt("buffer", 350));
                         try {
                             setOutputRate(engine, requestedRate);
                         } catch (Exception | LinkageError failure) {

@@ -50,10 +50,7 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
             connected = true;
             captureRequested = false;
             pcmQueue.clear();
-            capture = new Thread(() -> {
-                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
-                probe();
-            }, "voicemaude-a11y-capture");
+            capture = new Thread(this::probe, "voracle-a11y-probe");
             capture.start();
         }
     }
@@ -120,7 +117,7 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
                         .setAudioFormat(new AudioFormat.Builder().setSampleRate(48000)
                             .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-                        .setBufferSizeInBytes(9600).build();
+                        .setBufferSizeInBytes(19200).build();
                     if (mic.getState() != AudioRecord.STATE_INITIALIZED) {
                         mic.release();
                         mic = null;

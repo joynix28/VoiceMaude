@@ -76,7 +76,7 @@ class VoiceSettings(context: Context) {
         const val DEFAULT_POST = true
         const val DEFAULT_POST_STRENGTH = 70
         const val DEFAULT_STEPS = 2
-        const val DEFAULT_BUFFER_MS = 150
+        const val DEFAULT_BUFFER_MS = 350
         const val DEFAULT_OUTPUT_RATE_HZ = 48000
         const val DEFAULT_INPUT_DEVICE_ID = -1
     }
