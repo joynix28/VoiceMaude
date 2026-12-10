@@ -197,3 +197,31 @@ d'origine n'est impliquée.
   est obligatoire dans la CSP pour utiliser WebAssembly.
 - MDN / compatibilité : `content_scripts` avec `world: "MAIN"` supporté
   depuis Firefox 128.
+
+## Firefox pour Android
+
+Le paquet Firefox (MV2 recommandé, MV3 possible) est maintenant marqué
+compatible Android dans son manifeste (`browser_specific_settings.gecko_android`).
+Il faut Firefox pour Android **142 ou plus**.
+
+1. Ouvre Firefox sur Android, puis **Modules complémentaires**.
+2. Installe VoiceMaude depuis addons.mozilla.org (AMO), ou charge le zip
+   MV2 via le mode développeur.
+3. La popup est accessible par **Modules complémentaires → VoiceMaude →
+   Paramètres** (`options_ui`), car Android n'a pas la barre d'outils du
+   bureau.
+4. Le premier usage télécharge les modèles (environ 176 Mo). Utilise le
+   Wi-Fi et garde Firefox ouvert pendant le téléchargement.
+
+Limites mobiles connues :
+
+- `AudioWorklet` est supporté depuis Firefox Android 79 ; `getUserMedia`
+  audio dépend de la version et de l'appareil.
+- Le contexte audio doit être à 48 kHz. Si Android impose 44,1 kHz,
+  l'extension refuse de démarrer : c'est volontaire, le moteur MeanVC2
+  n'a pas été validé à une autre fréquence.
+- Le cache IndexedDB de 176 Mo peut être évincé par Android si le
+  stockage est plein.
+- Ce zip n'est **pas** un paquet Apple/Safari. L'App Store n'accepte pas
+  les extensions Firefox. Pour Safari/iOS, il faut un projet Safari Web
+  Extension séparé (Xcode + compte Apple Developer).
