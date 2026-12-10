@@ -226,6 +226,9 @@ object AudioImport {
      * @throws ImportError.DecodeFailed en cas d'échec du codec.
      */
     private fun decodeToPcm(context: Context, uri: Uri, maxDurationMs: Long): DecodedPcm? {
+        // WAV/PCM : MediaCodec n'a pas toujours de décodeur « audio/raw ».
+        // On lit directement les chunks RIFF, ce qui rend l'import WAV fiable.
+        decodeWav(context, uri, maxDurationMs)?.let { return it }
         val extractor = MediaExtractor()
         var pfd: ParcelFileDescriptor? = null
         try {
@@ -338,6 +341,83 @@ object AudioImport {
             runCatching { extractor.release() }
             runCatching { pfd?.close() }
         }
+    }
+
+    /** Décodeur WAV RIFF minimal (PCM 8/16/24/32 bits et float 32). */
+    private fun decodeWav(context: Context, uri: Uri, maxDurationMs: Long): DecodedPcm? {
+        val bytes = try {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        } catch (_: Exception) {
+            null
+        } ?: return null
+        if (bytes.size < 44 || String(bytes, 0, 4, Charsets.US_ASCII) != "RIFF" ||
+            String(bytes, 8, 4, Charsets.US_ASCII) != "WAVE"
+        ) return null
+        val buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+        var offset = 12
+        var format = 1
+        var channels = 1
+        var sampleRate = 48000
+        var bits = 16
+        var dataOffset = -1
+        var dataSize = 0
+        while (offset + 8 <= bytes.size) {
+            val id = String(bytes, offset, 4, Charsets.US_ASCII)
+            val size = buffer.getInt(offset + 4)
+            val body = offset + 8
+            if (size < 0 || body + size > bytes.size) break
+            when (id) {
+                "fmt " -> {
+                    if (size >= 16) {
+                        format = buffer.getShort(body).toInt() and 0xffff
+                        channels = buffer.getShort(body + 2).toInt() and 0xffff
+                        sampleRate = buffer.getInt(body + 4)
+                        bits = buffer.getShort(body + 14).toInt() and 0xffff
+                        if (format == 0xfffe && size >= 26) {
+                            format = buffer.getShort(body + 24).toInt() and 0xffff
+                        }
+                    }
+                }
+                "data" -> {
+                    dataOffset = body
+                    dataSize = size.coerceAtMost(bytes.size - body)
+                }
+            }
+            offset = body + size + (size and 1)
+        }
+        if (dataOffset < 0 || dataSize <= 0 || channels !in 1..8 || sampleRate <= 0) return null
+        val bytesPerSample = (bits + 7) / 8
+        if (bytesPerSample !in 1..4) return null
+        val frameCount = dataSize / (bytesPerSample * channels)
+        if (frameCount <= 0) return null
+        val durationMs = frameCount * 1000L / sampleRate
+        if (durationMs > maxDurationMs) throw ImportError.TooLong(durationMs, maxDurationMs)
+        val pcm = FloatArray(frameCount)
+        var cursor = dataOffset
+        for (frame in 0 until frameCount) {
+            var sum = 0f
+            for (channel in 0 until channels) {
+                val value = when {
+                    format == 3 && bits == 32 ->
+                        Float.intBitsToFloat(buffer.getInt(cursor))
+                    bits == 8 -> ((buffer.get(cursor).toInt() and 0xff) - 128) / 128f
+                    bits == 16 -> buffer.getShort(cursor) / 32768f
+                    bits == 24 -> {
+                        val raw = (buffer.get(cursor).toInt() and 0xff) or
+                            ((buffer.get(cursor + 1).toInt() and 0xff) shl 8) or
+                            (buffer.get(cursor + 2).toInt() shl 16)
+                        raw / 8388608f
+                    }
+                    bits == 32 -> buffer.getInt(cursor) / 2147483648f
+                    else -> 0f
+                }
+                sum += value
+                cursor += bytesPerSample
+            }
+            pcm[frame] = sum / channels
+        }
+        val resampled = resampleLinear(pcm, sampleRate, TARGET_SAMPLE_RATE_HZ)
+        return DecodedPcm(resampled, sampleRate, channels, durationMs)
     }
 
     private fun readShorts(buffer: ByteBuffer, info: MediaCodec.BufferInfo): ShortArray {
