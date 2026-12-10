@@ -188,25 +188,18 @@ masquées : elles étaient obtenues par interpolation linéaire, ce qui
 peut produire des timbres artificiels. Siwis, Jessica, Tom et Pierre
 sont quatre voix françaises générées avec Piper (MIT), puis encodées
 par l’encodeur locuteur MeanVC2. Ce sont des timbres synthétiques, pas
-des identités réelles. Le catalogue reste extensible (un embedding
+des identités réelles. Le module d’extraction est séparé :
+https://github.com/joynix28/piper-meanvc2
+
+Le catalogue reste extensible (un embedding
 `voices/<id>.f32` de 1 024 octets + une entrée dans `voices.json`).
 
-Tu peux aussi importer un fichier MP3/WAV comme **profil custom par
-transformation** :
+L'import MP3/WAV a été retiré de l'interface : il ne peut pas cloner une
+voix, et laisser croire le contraire serait malhonnête. Pour ajouter de
+nouvelles voix, le module séparé **piper-meanvc2** synthétise une voix
+Piper puis extrait un embedding MeanVC2 réel :
 
-- voix source parmi les onze + hauteur, volumes, RNNoise, étapes ODE,
-  sauvegardés sous un nom ;
-- le fichier importé sert de **référence d'écoute** (comparaison A/B à
-  l'oreille) pour régler la transformation.
-
-**Ce n'est pas un clonage d'identité.** Aucun code du projet ne calcule
-un embedding à partir d'un enregistrement : le convertisseur exige un
-vecteur de 256 flottants fourni tel quel, et le modèle d'encodeur
-locuteur n'est ni dans le dépôt ni dans la release des modèles. La
-feuille de route amont liste d'ailleurs l'extraction d'embedding comme
-une fonctionnalité à faire. Une voix custom VoiceMaude ressemble à la
-voix source transformée — elle ne reproduit pas l'identité vocale de
-la personne enregistrée.
+https://github.com/joynix28/piper-meanvc2
 
 Réglages avancés (vérifiés dans le code amont) :
 
@@ -309,7 +302,7 @@ Les modèles ne sont pas versionnés dans le dépôt. Détail complet
   sera poussé sur GitHub.
 - **Modèles, embeddings et RNNoise — récupérés le 09/12/2026 :**
   modèles ONNX 5/5 (184 Mo, SHA vérifiés contre `catalog/voices.json`),
-  embeddings des voix (7 d'origine, 6 variantes, 2 Piper)
+  embeddings des voix (7 d'origine, 6 variantes masquées, 4 Piper)
   v1.0.1), arbre RNNoise préparé sous `vendor/rnnoise/`
   (`src/rnnoise_data.c` présent, archive Debian vérifiée). Les modèles
   `.onnx` ne sont pas versionnés : le workflow les télécharge et
