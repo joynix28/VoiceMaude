@@ -420,7 +420,10 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
             source = input;
             running = true;
             AudioTrack sink = track;
-            new Thread(() -> write(sink, input, manager, unregister, builtPolicy), "virtual-mic").start();
+            new Thread(() -> {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
+                write(sink, input, manager, unregister, builtPolicy);
+            }, "voicemaude-injector").start();
         } catch (Exception error) {
             if (track != null) track.release();
             unregister.invoke(manager, builtPolicy);
@@ -449,6 +452,7 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
         ArrayBlockingQueue<byte[]> audio = new ArrayBlockingQueue<>(12);
         final java.util.concurrent.atomic.AtomicLong discarded = new java.util.concurrent.atomic.AtomicLong();
         Thread reader = new Thread(() -> {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
             try (DataInputStream data = new DataInputStream(new ParcelFileDescriptor.AutoCloseInputStream(input))) {
                 while (running) {
                     byte[] packet = new byte[1920];

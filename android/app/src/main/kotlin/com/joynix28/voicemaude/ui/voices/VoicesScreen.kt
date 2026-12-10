@@ -122,17 +122,30 @@ fun VoicesScreen(
         // importAudio est suspend (décodage MediaCodec) : on ne bloque
         // jamais le thread UI. La source est la voix moteur active.
         scope.launch {
-            when (val result = catalog.importAudio(
-                context, uri, displayName, settingsSnapshot.voiceId,
-            )) {
-                is ImportResult.Imported -> {
-                    catalogVersion++
-                    settings.setVoiceId(result.voice.engineVoiceId)
-                    settings.setProfileId(result.voice.id)
-                    profileStore.selectVoice(result.voice.id, settings)
+            try {
+                when (val result = catalog.importAudio(
+                    context, uri, displayName, settingsSnapshot.voiceId,
+                )) {
+                    is ImportResult.Imported -> {
+                        catalogVersion++
+                        settings.setVoiceId(result.voice.engineVoiceId)
+                        settings.setProfileId(result.voice.id)
+                        profileStore.selectVoice(result.voice.id, settings)
+                        Toast.makeText(
+                            context,
+                            "Profil « ${result.voice.displayName} » créé, basé sur $sourceVoiceName.",
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                    ImportResult.NotSupported -> importDialog = ImportDialog.NotSupported
+                    is ImportResult.Failed -> importDialog = ImportDialog.Failed(result.reason)
                 }
-                ImportResult.NotSupported -> importDialog = ImportDialog.NotSupported
-                is ImportResult.Failed -> importDialog = ImportDialog.Failed(result.reason)
+            } catch (error: Exception) {
+                // Une exception MediaCodec/SAF ne doit jamais laisser l'UI
+                // silencieuse : on affiche la cause.
+                importDialog = ImportDialog.Failed(
+                    error.message ?: error.javaClass.simpleName,
+                )
             }
         }
     }

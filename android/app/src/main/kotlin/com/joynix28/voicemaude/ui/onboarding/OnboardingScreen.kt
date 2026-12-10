@@ -106,6 +106,9 @@ fun OnboardingScreen(
     val runtimePermissions = buildList {
         add(Manifest.permission.RECORD_AUDIO)
         if (showsNotifStep) add(Manifest.permission.POST_NOTIFICATIONS)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            add(Manifest.permission.BLUETOOTH_CONNECT)
+        }
     }
 
     val shizukuInstalled = shizukuState != ShizukuState.NOT_INSTALLED

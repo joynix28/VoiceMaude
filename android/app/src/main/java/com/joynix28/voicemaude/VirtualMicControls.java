@@ -400,6 +400,7 @@ public final class VirtualMicControls extends BroadcastReceiver {
         Output(ParcelFileDescriptor file) {
             pipe = new ParcelFileDescriptor.AutoCloseOutputStream(file);
             worker = new Thread(() -> {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
                 long forwarded = 0, bytes = 0;
                 try {
                     while (!Thread.currentThread().isInterrupted()) {

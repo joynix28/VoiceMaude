@@ -86,7 +86,8 @@
     <string name="settings_open_battery">Désactiver l’optimisation de la batterie</string>
     <string name="settings_open_overlay">Autoriser l’affichage par-dessus</string>
     <string name="settings_about">À propos</string>
-    <string name="settings_about_body">VoiceMaude 1.0.3\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
+    <string name="settings_about_github">Voir le code sur GitHub</string>
+    <string name="settings_about_body">VoiceMaude 1.0.4\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
 
     <!-- Guide / onboarding -->
     <string name="guide_title">Guide d’installation</string>
@@ -111,6 +112,9 @@
     <string name="guide_overlay_title">Affichage par-dessus les autres applis</string>
     <string name="guide_overlay_body">Autorise l’affichage par-dessus les autres applis pour garder le bouton flottant accessible.</string>
     <string name="guide_open_overlay">Ouvrir le réglage d’affichage</string>
+    <string name="guide_github_title">Code source</string>
+    <string name="guide_github_body">VoiceMaude est un projet libre. Le code, les releases et les notes de version sont sur GitHub.</string>
+    <string name="guide_open_github">Ouvrir GitHub</string>
     <string name="guide_samsung_steps">1. Installe Shizuku et démarre-le en mode ADB sans fil.\n2. Dans Shizuku, autorise VoiceMaude.\n3. Active le service d’accessibilité VoiceMaude.\n4. Paramètres → Batterie → VoiceMaude → « Non optimisée ».\n5. Dans VoiceMaude, arme le micro virtuel puis lance l’enregistrement dans ton appli (ex. Enregistreur vocal Samsung).</string>
     <string name="guide_xiaomi_steps">1. Paramètres → Applis → VoiceMaude → autoriser « Paramètres restreints » (indispensable, sinon le service d’accessibilité reste bloqué).\n2. Installe Shizuku et démarre-le en mode ADB sans fil.\n3. Dans Shizuku, autorise VoiceMaude.\n4. Active le service d’accessibilité VoiceMaude.\n5. Paramètres → Applis → VoiceMaude → Économie de batterie → « Sans restriction », et active le démarrage automatique.\n6. Dans VoiceMaude, arme le micro virtuel puis lance l’enregistrement dans ton appli.</string>
     <string name="guide_pixel_steps">1. Installe Shizuku et démarre-le en mode ADB sans fil.\n2. Dans Shizuku, autorise VoiceMaude.\n3. Active le service d’accessibilité VoiceMaude.\n4. Paramètres → Applis → VoiceMaude → Batterie → « Sans restriction ».\n5. Dans VoiceMaude, arme le micro virtuel puis lance l’enregistrement dans ton appli.</string>

@@ -229,9 +229,16 @@ object AudioImport {
         val extractor = MediaExtractor()
         var pfd: ParcelFileDescriptor? = null
         try {
-            pfd = context.contentResolver.openFileDescriptor(uri, "r")
-                ?: throw ImportError.IoError("impossible d'ouvrir le fichier")
-            extractor.setDataSource(pfd.fileDescriptor)
+            // setDataSource(Context, Uri) est la voie fiable pour les Uri
+            // SAF (Documents, Drive, Téléchargements). setDataSource(fd)
+            // échoue sur certains fournisseurs et faisait échouer tout import.
+            try {
+                extractor.setDataSource(context, uri, null)
+            } catch (e: Exception) {
+                pfd = context.contentResolver.openFileDescriptor(uri, "r")
+                    ?: throw ImportError.IoError("impossible d'ouvrir le fichier")
+                extractor.setDataSource(pfd.fileDescriptor)
+            }
             var trackIndex = -1
             var format: MediaFormat? = null
             for (i in 0 until extractor.trackCount) {

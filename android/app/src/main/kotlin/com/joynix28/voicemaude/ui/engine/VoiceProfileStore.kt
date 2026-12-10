@@ -67,17 +67,19 @@ class VoiceProfileStore(context: Context) {
 
     /** Profil stocké, ou défauts repris des réglages globaux actuels (moteur). */
     fun readProfile(voiceId: String, settings: VoiceSettings): VoiceProfile {
-        val s = settings.snapshot.value
+        // Défauts DÉTERMINISTES par voix. Avant, une voix jamais réglée
+        // héritait des valeurs de la voix précédente, d'où l'impression
+        // que les réglages changeaient au hasard.
         return VoiceProfile(
             voiceId = voiceId,
-            pitch = prefs.getInt(key(voiceId, "pitch"), s.pitch),
-            inputGain = prefs.getInt(key(voiceId, "inputGain"), s.inputGain),
-            volume = prefs.getInt(key(voiceId, "volume"), s.volume),
-            preNoise = prefs.getBoolean(key(voiceId, "pre"), s.preNoise),
-            preStrength = prefs.getInt(key(voiceId, "preStrength"), s.preStrength),
-            postNoise = prefs.getBoolean(key(voiceId, "post"), s.postNoise),
-            postStrength = prefs.getInt(key(voiceId, "postStrength"), s.postStrength),
-            steps = prefs.getInt(key(voiceId, "steps"), s.steps),
+            pitch = prefs.getInt(key(voiceId, "pitch"), VoiceSettings.DEFAULT_PITCH),
+            inputGain = prefs.getInt(key(voiceId, "inputGain"), VoiceSettings.DEFAULT_INPUT_GAIN),
+            volume = prefs.getInt(key(voiceId, "volume"), VoiceSettings.DEFAULT_VOLUME),
+            preNoise = prefs.getBoolean(key(voiceId, "pre"), VoiceSettings.DEFAULT_PRE),
+            preStrength = prefs.getInt(key(voiceId, "preStrength"), VoiceSettings.DEFAULT_PRE_STRENGTH),
+            postNoise = prefs.getBoolean(key(voiceId, "post"), VoiceSettings.DEFAULT_POST),
+            postStrength = prefs.getInt(key(voiceId, "postStrength"), VoiceSettings.DEFAULT_POST_STRENGTH),
+            steps = prefs.getInt(key(voiceId, "steps"), VoiceSettings.DEFAULT_STEPS),
             treble = prefs.getInt(key(voiceId, "treble"), DEFAULT_TREBLE)
                 .coerceIn(TREBLE_MIN, TREBLE_MAX),
             bass = prefs.getInt(key(voiceId, "bass"), DEFAULT_BASS)

@@ -263,6 +263,9 @@ public final class ConversionService extends Service {
     }
 
     private void stream() {
+        // Priorité audio : le thread de conversion ne doit pas être préempté
+        // par les tâches UI/arrière-plan, sinon un bloc arrive en retard.
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
         AudioRecord mic = null;
         DataInputStream privilegedMic = null;
         AudioTrack speaker = null;

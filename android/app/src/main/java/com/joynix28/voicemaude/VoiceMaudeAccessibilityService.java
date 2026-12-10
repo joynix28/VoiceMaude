@@ -50,7 +50,10 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
             connected = true;
             captureRequested = false;
             pcmQueue.clear();
-            capture = new Thread(this::probe, "voracle-a11y-probe");
+            capture = new Thread(() -> {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_AUDIO);
+                probe();
+            }, "voicemaude-a11y-capture");
             capture.start();
         }
     }
@@ -129,15 +132,28 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
                 int wantedDevice = getSharedPreferences(ConversionService.PREFERENCES, MODE_PRIVATE)
                         .getInt("inputDeviceId", -1);
                 if (wantedDevice != selectedDevice) {
+                    if (selectedDevice != Integer.MIN_VALUE) {
+                        // Le micro était ouvert avec un autre périphérique :
+                        // on le referme pour appliquer la nouvelle route
+                        // (Bluetooth/écouteurs ne basculent pas à chaud).
+                        try { mic.stop(); } catch (Exception ignored) {}
+                        mic.release();
+                        mic = null;
+                        selectedDevice = Integer.MIN_VALUE;
+                        Log.i(TAG, "Input device changed, reopening id=" + wantedDevice);
+                        continue;
+                    }
                     AudioDeviceInfo preferred = null;
                     if (wantedDevice != -1) {
                         AudioManager audio = getSystemService(AudioManager.class);
-                        for (AudioDeviceInfo device : audio.getDevices(AudioManager.GET_DEVICES_INPUTS))
+                        for (AudioDeviceInfo device : audio.getDevices(AudioManager.GET_DEVICES_INPUTS)) {
                             if (device.getId() == wantedDevice) preferred = device;
+                        }
                     }
                     mic.setPreferredDevice(preferred);
                     selectedDevice = wantedDevice;
-                    Log.i(TAG, "Requested input device=" + wantedDevice);
+                    Log.i(TAG, "Requested input device=" + wantedDevice
+                            + (preferred == null ? " (auto)" : " (" + preferred.getType() + ")"));
                 }
                 if (mic.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
                     mic.startRecording();

@@ -25,8 +25,8 @@ android {
         applicationId = "com.joynix28.voicemaude"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3-voicemaude"
+        versionCode = 5
+        versionName = "1.0.4-voicemaude"
         ndk {
             abiFilters += "arm64-v8a"
         }

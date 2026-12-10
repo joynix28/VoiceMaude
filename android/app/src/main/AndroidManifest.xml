@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- [UI] Mode Appel : classification SIM vs VoIP (CallMode). -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- [UI] L'appli n'a pas de sens sans micro -->
     <uses-feature android:name="android.hardware.microphone" android:required="true" />
     <queries>

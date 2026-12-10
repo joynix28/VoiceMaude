@@ -119,10 +119,11 @@ fun VoiceMaudeApp(
                             it.route == destination.route
                         } == true,
                         onClick = {
+                            if (currentDestination?.route == destination.route) return@NavigationBarItem
                             navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
+                                // Revenir à l'accueil dépile vraiment les écrans ;
+                                // les autres onglets s'empilent proprement.
+                                popUpTo(Routes.HOME) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true
                             }

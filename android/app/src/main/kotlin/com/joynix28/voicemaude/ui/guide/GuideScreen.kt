@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryFull
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LockOpen
@@ -38,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -144,6 +146,18 @@ fun GuideScreen(engine: VoiceEngine) {
             icon = Icons.Outlined.LockOpen,
             actionLabel = stringResource(R.string.guide_open_accessibility),
             onAction = { engine.openAccessibilitySettings(context) },
+        )
+
+        // ─── Code source ─────────────────────────────────────────────────
+        val uriHandler = LocalUriHandler.current
+        GuideCard(
+            title = stringResource(R.string.guide_github_title),
+            body = stringResource(R.string.guide_github_body),
+            icon = Icons.Outlined.Code,
+            actionLabel = stringResource(R.string.guide_open_github),
+            onAction = {
+                uriHandler.openUri("https://github.com/joynix28/VoiceMaude")
+            },
         )
 
         // ─── Appels ──────────────────────────────────────────────────────
