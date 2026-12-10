@@ -408,7 +408,7 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
             AudioTrack.Builder output = new AudioTrack.Builder()
                     .setAudioFormat(format)
                     .setAudioAttributes(attrs.build())
-                    .setBufferSizeInBytes(SAMPLE_RATE / 20); // 50 ms, pas 100 ms
+                    .setBufferSizeInBytes(SAMPLE_RATE * 4 / 12); // ~83 ms de sécurité
             AudioTrack.Builder.class.getMethod("setContext", Context.class).invoke(output, context);
             track = output.build();
             if (track == null || track.getState() != AudioTrack.STATE_INITIALIZED)
@@ -445,8 +445,8 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
     private void write(AudioTrack track, ParcelFileDescriptor input, AudioManager manager,
                        Method unregister, Object policy) {
         // Quality-first: retain speech instead of truncating bursts.
-        // 160 ms of 20 ms PCM packets, with bounded producer backpressure.
-        ArrayBlockingQueue<byte[]> audio = new ArrayBlockingQueue<>(8);
+        // 240 ms of 20 ms PCM packets, with bounded producer backpressure.
+        ArrayBlockingQueue<byte[]> audio = new ArrayBlockingQueue<>(12);
         final java.util.concurrent.atomic.AtomicLong discarded = new java.util.concurrent.atomic.AtomicLong();
         Thread reader = new Thread(() -> {
             try (DataInputStream data = new DataInputStream(new ParcelFileDescriptor.AutoCloseInputStream(input))) {
@@ -491,21 +491,21 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
         try {
             long startup = System.nanoTime();
             long waitUntil = startup + 5_000_000_000L;
-            while (running && audio.size() < 4 && System.nanoTime() < waitUntil)
+            while (running && audio.size() < 8 && System.nanoTime() < waitUntil)
                 Thread.sleep(5);
             if (!running) return;
             if (audio.isEmpty()) throw new IllegalStateException("No converted PCM within 5 seconds");
             Log.i(TAG, "Injector initial prebuffer=" + audio.size()
                     + " startupWaitMs=" + (System.nanoTime() - startup) / 1_000_000);
             while (running) {
-                if (!playing && audio.size() >= 4) playing = true;
+                if (!playing && audio.size() >= 8) playing = true;
                 byte[] packet = playing ? audio.poll() : null;
                 if (packet != null) { received++; receivedSamples += packet.length / 2; }
                 else {
                     missing++;
                     if (playing) { playing = false; gaps++; }
                 }
-                if (audio.size() >= 6) queueHigh++;
+                if (audio.size() >= 10) queueHigh++;
                 boolean hasSignal = false;
                 for (int i = 0; i < 960; i++) {
                     short value = packet == null ? 0 :

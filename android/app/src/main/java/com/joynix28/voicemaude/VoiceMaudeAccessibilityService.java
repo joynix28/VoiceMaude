@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 
 public final class VoiceMaudeAccessibilityService extends AccessibilityService {
     private static final String TAG = "VoracleA11y";
-    private static final ArrayBlockingQueue<short[]> pcmQueue = new ArrayBlockingQueue<>(4);
+    private static final ArrayBlockingQueue<short[]> pcmQueue = new ArrayBlockingQueue<>(8);
     private static volatile boolean connected;
     private static volatile boolean captureRequested;
     static void setCaptureEnabled(boolean enabled) {

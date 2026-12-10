@@ -86,7 +86,7 @@
     <string name="settings_open_battery">Désactiver l’optimisation de la batterie</string>
     <string name="settings_open_overlay">Autoriser l’affichage par-dessus</string>
     <string name="settings_about">À propos</string>
-    <string name="settings_about_body">VoiceMaude 1.0.2\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
+    <string name="settings_about_body">VoiceMaude 1.0.3\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
 
     <!-- Guide / onboarding -->
     <string name="guide_title">Guide d’installation</string>

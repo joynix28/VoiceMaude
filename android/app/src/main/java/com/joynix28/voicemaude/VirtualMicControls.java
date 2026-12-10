@@ -389,12 +389,12 @@ public final class VirtualMicControls extends BroadcastReceiver {
 
     // ── Pompe PCM vers le service utilisateur (amont l.291-368, reprise) ────
     // Ré-échantillonnage linéaire avec état vers le 48 kHz fixe de
-    // l'injecteur ; file bornée de 3 paquets (60 ms), on préfère l'audio
-    // frais à une latence qui grandit.
+    // l'injecteur ; file bornée de 8 paquets (160 ms) pour absorber les
+    // rafales du moteur sans couper la voix.
 
     private static final class Output {
         private final ParcelFileDescriptor.AutoCloseOutputStream pipe;
-        private final ArrayBlockingQueue<byte[]> queue = new ArrayBlockingQueue<>(3);
+        private final ArrayBlockingQueue<byte[]> queue = new ArrayBlockingQueue<>(8);
         private final Thread worker;
 
         Output(ParcelFileDescriptor file) {
