@@ -92,12 +92,12 @@ data class AdvancedVoiceSettings(
         //   "pitch" à chaque bloc de 960 échantillons (stream(), boucle
         //   while) et bridge.cpp applique PitchShift en direct.
         //
-        // AIGUS / GRAVES (EQ) — NON câblé aujourd'hui.
+        // AIGUS / GRAVES (EQ) — câblé par AudioEq (ConversionService).
         //   upstream/engine/include/audio_dsp.hpp ne contient que :
         //   InputFilter (filtre SOS FIXE, coefficients figés dans
         //   audio_coefficients.hpp), Gate, NoiseFilter (RNNoise) et
         //   upsample48. Aucun égaliseur paramétrique, aucun gain par bande.
-        //   L'agent Audio doit ajouter un EQ natif (biquad) pour les activer.
+        //   AudioEq applique deux shelves RBJ en direct sur le PCM converti.
         //
         // TEMPO / VITESSE — possible via RubberBand, NON câblé aujourd'hui.
         //   RubberBand 3.3.0 est déjà lié (upstream/android/app/src/main/
@@ -118,7 +118,7 @@ data class AdvancedVoiceSettings(
         //   fait de traitement formantique. Ne pas proposer ce curseur comme
         //   fonctionnel : le garder désactivé avec la mention
         //   « non supporté par le moteur ».
-        const val EQ_SUPPORTED_BY_ENGINE = false
+        const val EQ_SUPPORTED_BY_ENGINE = true
         const val TEMPO_SUPPORTED_BY_ENGINE = false
         const val FORMANT_SUPPORTED = false
 
@@ -136,19 +136,17 @@ data class AdvancedVoiceSettings(
                 key = "treble",
                 label = "Aigus (EQ hautes fréquences)",
                 rangeText = "-12 à +12 dB",
-                application = SettingApplication.REQUIRES_ENGINE_SUPPORT,
-                engineNote = "Réglage enregistré, pas encore appliqué : le moteur " +
-                    "ne contient aucun égaliseur (audio_dsp.hpp : filtre SOS " +
-                    "fixe uniquement). Activation à venir côté moteur.",
+                application = SettingApplication.LIVE,
+                engineNote = "Appliqué en direct par AudioEq (high shelf 4,2 kHz) " +
+                    "sur le PCM converti.",
             ),
             SettingDescriptor(
                 key = "bass",
                 label = "Graves (EQ basses fréquences)",
                 rangeText = "-12 à +12 dB",
-                application = SettingApplication.REQUIRES_ENGINE_SUPPORT,
-                engineNote = "Réglage enregistré, pas encore appliqué : le moteur " +
-                    "ne contient aucun égaliseur (audio_dsp.hpp : filtre SOS " +
-                    "fixe uniquement). Activation à venir côté moteur.",
+                application = SettingApplication.LIVE,
+                engineNote = "Appliqué en direct par AudioEq (low shelf 220 Hz) " +
+                    "sur le PCM converti.",
             ),
             SettingDescriptor(
                 key = "tempo",
@@ -238,13 +236,13 @@ data class AdvancedVoiceSettings(
     fun summaryForUi(): String {
         val parts = mutableListOf<String>()
         if (pitchSemitones != 0) parts += "pitch ${if (pitchSemitones > 0) "+" else ""}$pitchSemitones demi-tons"
-        if (trebleDb != 0f) parts += "aigus ${formatDb(trebleDb)} (enregistré, moteur à venir)"
-        if (bassDb != 0f) parts += "graves ${formatDb(bassDb)} (enregistré, moteur à venir)"
+        if (trebleDb != 0f) parts += "aigus ${formatDb(trebleDb)}"
+        if (bassDb != 0f) parts += "graves ${formatDb(bassDb)}"
         if (tempoPercent != 100) parts += "vitesse $tempoPercent % (enregistré, moteur à venir)"
         if (inputGainPercent != DEFAULT_INPUT_GAIN) parts += "gain entrée $inputGainPercent %"
         if (outputGainPercent != DEFAULT_OUTPUT_GAIN) parts += "gain sortie $outputGainPercent %"
         if (parts.isEmpty()) return "Réglages d'origine (voix source inchangée)."
-        return parts.joinToString(" · ")
+        return parts.joinToString(", ")
     }
 
     private fun formatDb(value: Float): String =

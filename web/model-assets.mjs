@@ -77,7 +77,7 @@ export async function loadAsset(name) {
   const output = new Uint8Array(item.size);
   let offset = 0;
   for (const part of item.parts) {
-    const response = await fetch(new URL(encodeURIComponent(part), item.base_url || new URL('./assets/', import.meta.url)));
+    const response = await fetch(new URL(part, item.base_url || new URL('./assets/', import.meta.url)));
     if (!response.ok) throw new Error(part + ': HTTP ' + response.status);
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (offset + bytes.length > output.length) throw new Error('Oversized model asset ' + name);

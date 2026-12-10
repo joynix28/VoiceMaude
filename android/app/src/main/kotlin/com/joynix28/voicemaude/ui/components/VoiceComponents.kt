@@ -127,8 +127,10 @@ fun SettingSlider(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(Modifier.width(8.dp))
-            ApplyBadge(applyMode)
+            if (applyMode != ApplyMode.LIVE) {
+                Spacer(Modifier.width(8.dp))
+                ApplyBadge(applyMode)
+            }
         }
         Slider(
             value = ((value - range.first) / step).toFloat(),

@@ -18,7 +18,7 @@
     <!-- Thème de lancement (écran de démarrage). -->
     <style name="Theme.VoiceMaude.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/voicemaude_window_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/voracle_launcher</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/voicemaude_launcher</item>
         <!-- NOTE (UI) : icône de lancement amont conservée telle quelle.
              Renommer en voicemaude_launcher quand l'asset sera fourni (voir NOTES-UI.md). -->
         <item name="windowSplashScreenAnimationDuration">800</item>

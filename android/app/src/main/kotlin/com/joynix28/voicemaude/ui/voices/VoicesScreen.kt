@@ -43,7 +43,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.VolumeUp
@@ -109,7 +108,7 @@ fun VoicesScreen(
     val scope = rememberCoroutineScope()
     val supportedCustom = remember { engine.supportedCustomParams() }
     fun modeFor(param: CustomParam): ApplyMode =
-        if (supportedCustom.contains(param)) ApplyMode.NEXT_START else ApplyMode.UNSUPPORTED
+        if (supportedCustom.contains(param)) ApplyMode.LIVE else ApplyMode.UNSUPPORTED
 
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent(),
@@ -328,71 +327,29 @@ fun VoicesScreen(
             )
             Spacer(Modifier.height(8.dp))
             SettingSlider(
-                label = stringResource(R.string.custom_treble),
-                value = currentProfile.treble,
-                range = -100..100,
-                step = 5,
-                onValueChange = { profileStore.setTreble(it) },
-                format = { if (it > 0) "+$it %" else "$it %" },
-                applyMode = modeFor(CustomParam.TREBLE),
-                enabled = supportedCustom.contains(CustomParam.TREBLE),
-                icon = Icons.Outlined.Tune,
-                description = if (!supportedCustom.contains(CustomParam.TREBLE)) {
-                    stringResource(R.string.custom_unsupported_desc)
-                } else {
-                    stringResource(R.string.custom_next_start_desc)
-                },
-            )
-            Spacer(Modifier.height(8.dp))
-            SettingSlider(
-                label = stringResource(R.string.custom_bass),
+                label = "Graves",
                 value = currentProfile.bass,
-                range = -100..100,
-                step = 5,
-                onValueChange = { profileStore.setBass(it) },
-                format = { if (it > 0) "+$it %" else "$it %" },
+                range = -12..12,
+                step = 1,
+                onValueChange = { profileStore.setBass(it, settings) },
+                format = { if (it > 0) "+$it dB" else "$it dB" },
                 applyMode = modeFor(CustomParam.BASS),
                 enabled = supportedCustom.contains(CustomParam.BASS),
                 icon = Icons.Outlined.Tune,
-                description = if (!supportedCustom.contains(CustomParam.BASS)) {
-                    stringResource(R.string.custom_unsupported_desc)
-                } else {
-                    stringResource(R.string.custom_next_start_desc)
-                },
+                description = "Basses fréquences, appliqué en direct sur la voix convertie.",
             )
             Spacer(Modifier.height(8.dp))
             SettingSlider(
-                label = stringResource(R.string.custom_tempo),
-                value = currentProfile.tempo,
-                range = 50..150,
-                step = 5,
-                onValueChange = { profileStore.setTempo(it) },
-                format = { "$it %" },
-                applyMode = modeFor(CustomParam.TEMPO),
-                enabled = supportedCustom.contains(CustomParam.TEMPO),
-                icon = Icons.Outlined.Speed,
-                description = if (!supportedCustom.contains(CustomParam.TEMPO)) {
-                    stringResource(R.string.custom_unsupported_desc)
-                } else {
-                    stringResource(R.string.custom_next_start_desc)
-                },
-            )
-            Spacer(Modifier.height(8.dp))
-            SettingSlider(
-                label = stringResource(R.string.custom_formant),
-                value = currentProfile.formant,
+                label = "Aigus",
+                value = currentProfile.treble,
                 range = -12..12,
                 step = 1,
-                onValueChange = { profileStore.setFormant(it) },
-                format = { if (it > 0) "+$it st" else "$it st" },
-                applyMode = modeFor(CustomParam.FORMANT),
-                enabled = supportedCustom.contains(CustomParam.FORMANT),
+                onValueChange = { profileStore.setTreble(it, settings) },
+                format = { if (it > 0) "+$it dB" else "$it dB" },
+                applyMode = modeFor(CustomParam.TREBLE),
+                enabled = supportedCustom.contains(CustomParam.TREBLE),
                 icon = Icons.Outlined.Tune,
-                description = if (!supportedCustom.contains(CustomParam.FORMANT)) {
-                    stringResource(R.string.custom_unsupported_desc)
-                } else {
-                    stringResource(R.string.custom_next_start_desc)
-                },
+                description = "Hautes fréquences, appliqué en direct sur la voix convertie.",
             )
         }
         Spacer(Modifier.height(16.dp))

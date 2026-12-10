@@ -59,7 +59,7 @@ public final class ConversionService extends Service {
         }
         return points;
     }
-    static volatile String status = "Ready";
+    static volatile String status = "Prêt";
 
     private static native long open(String models, float[] target, int outputRate);
     private static native float[] convert(long engine, float[] input, int steps, boolean voice,
@@ -101,9 +101,9 @@ public final class ConversionService extends Service {
                         loaded = 0;
                     }
                 }
-                engineStatus = "VoxCore prêt · Micro désactivé";
+                engineStatus = "Moteur prêt, micro désactivé";
             } catch (Exception | LinkageError error) {
-                engineStatus = "VoxCore : " + error.getClass().getSimpleName();
+                engineStatus = "Moteur : " + error.getClass().getSimpleName();
                 Log.w("Voracle", "Background model preload failed", error);
             } finally {
                 if (loaded != 0) close(loaded);
@@ -170,7 +170,7 @@ public final class ConversionService extends Service {
         if (intent != null && STOP.equals(intent.getAction())) {
             if (worker == null) stopSelf();
             else {
-                status = "Stopping…";
+                status = "Arrêt en cours…";
                 running = false;
             }
             return START_NOT_STICKY;
@@ -193,8 +193,8 @@ public final class ConversionService extends Service {
                 new Intent(this, ConversionService.class).setAction(STOP), pendingFlags);
         Notification notification = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.voracle_notification)
-                .setContentTitle("Voracle is using the microphone")
-                .setContentText("VoxCore · Local voice conversion")
+                .setContentTitle("VoiceMaude utilise le micro")
+                .setContentText("Conversion vocale locale")
                 .setContentIntent(open)
                 .addAction(new Notification.Action.Builder(null, "Stop", stop).build())
                 .setOngoing(true)
@@ -203,7 +203,7 @@ public final class ConversionService extends Service {
             startForeground(1, notification);
         } catch (SecurityException unavailable) {
             VirtualMicControls.finish(this, "Android blocked microphone access", false);
-            status = "Android blocked microphone access";
+            status = "Android a bloqué le micro";
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -215,7 +215,7 @@ public final class ConversionService extends Service {
         }
         running = true;
         active = true;
-        status = "Loading VoxCore…";
+        status = "Chargement du moteur…";
         worker = new Thread(this::stream, "voracle-audio");
         worker.start();
         return START_NOT_STICKY;
@@ -250,7 +250,7 @@ public final class ConversionService extends Service {
                 .setAudioFormat(new AudioFormat.Builder().setSampleRate(rate)
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .setEncoding(AudioFormat.ENCODING_PCM_FLOAT).build())
-                .setBufferSizeInBytes(Math.max(minimum, rate * Float.BYTES * 400 / 1000))
+                .setBufferSizeInBytes(Math.max(minimum, rate * Float.BYTES * bufferMs / 1000))
                 .build();
         if (track.getState() != AudioTrack.STATE_INITIALIZED) {
             track.release();
@@ -269,9 +269,10 @@ public final class ConversionService extends Service {
         long engine = 0;
         int engineRate = 48000;
         RouteProbeOutput routeProbe = null;
+        AudioEq equalizer = new AudioEq(RATE);
         String result = "Stopped";
         PowerManager.WakeLock wakeLock = getSystemService(PowerManager.class)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Voracle:Conversion");
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "VoiceMaude:Conversion");
         try {
             wakeLock.acquire();
             SharedPreferences settings = getSharedPreferences(PREFERENCES, MODE_PRIVATE);
@@ -292,7 +293,7 @@ public final class ConversionService extends Service {
                     .setAudioFormat(new AudioFormat.Builder().setSampleRate(RATE)
                             .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-                    .setBufferSizeInBytes(Math.max(micBuffer, BLOCK * Short.BYTES * 8));
+                    .setBufferSizeInBytes(Math.max(micBuffer, BLOCK * Short.BYTES * 4));
             if (virtual) {
                 if (!VoiceMaudeAccessibilityService.available())
                     throw new IOException("Enable Voracle accessibility service first");
@@ -305,7 +306,7 @@ public final class ConversionService extends Service {
                         if (device.getId() == deviceId) mic.setPreferredDevice(device);
                 }
             }
-            speaker = createPlaybackTrack(outputRate, settings.getInt("buffer", 350));
+            speaker = createPlaybackTrack(outputRate, settings.getInt("buffer", 150));
             if ((mic != null && mic.getState() != AudioRecord.STATE_INITIALIZED) ||
                     speaker.getState() != AudioTrack.STATE_INITIALIZED)
                 throw new IOException("Audio initialization failed");
@@ -319,7 +320,7 @@ public final class ConversionService extends Service {
             int packets = 0;
             float inputPeak = 0;
             boolean firstOutput = true;
-            if (running) status = "VoxCore · Converting on device";
+            if (running) status = "Conversion en cours";
             int volume = -1;
             int lastPitch = Integer.MIN_VALUE;
             short[] pcm = new short[BLOCK];
@@ -334,7 +335,7 @@ public final class ConversionService extends Service {
                     // Prepare playback before switching the native resampler.
                     try {
                         AudioTrack replacement = createPlaybackTrack(requestedRate,
-                                settings.getInt("buffer", 350));
+                                settings.getInt("buffer", 150));
                         try {
                             setOutputRate(engine, requestedRate);
                         } catch (Exception | LinkageError failure) {
@@ -406,6 +407,10 @@ public final class ConversionService extends Service {
                         virtual || settings.getBoolean("voice", true), settings.getBoolean("pre", false),
                         settings.getBoolean("post", true), settings.getInt("preStrength", 100) / 100f,
                         settings.getInt("postStrength", 70) / 100f, pitch);
+                // Égaliseur deux bandes sur le PCM converti (graves/aigus).
+                equalizer.setGains(settings.getInt("bass", 0),
+                        settings.getInt("treble", 0));
+                equalizer.process(output);
                 inferenceNanos += System.nanoTime() - inferenceStart;
                 packets++;
                 if (firstOutput && output.length != 0) {

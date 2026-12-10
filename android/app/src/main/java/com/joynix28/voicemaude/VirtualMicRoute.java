@@ -408,7 +408,7 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
             AudioTrack.Builder output = new AudioTrack.Builder()
                     .setAudioFormat(format)
                     .setAudioAttributes(attrs.build())
-                    .setBufferSizeInBytes(SAMPLE_RATE * 4 / 10);
+                    .setBufferSizeInBytes(SAMPLE_RATE / 20); // 50 ms, pas 100 ms
             AudioTrack.Builder.class.getMethod("setContext", Context.class).invoke(output, context);
             track = output.build();
             if (track == null || track.getState() != AudioTrack.STATE_INITIALIZED)
@@ -429,9 +429,10 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
     }
 
     // ── Pompe PCM vers l'injecteur (reprise telle quelle de l'amont) ────────
-    // write() l.237-353 amont : pré-buffer 12 paquets (240 ms), file bornée
-    // de 24 paquets avec éviction des paquets silencieux en priorité, fondu
-    // de 5 ms aux discontinuités, journalisation toutes les 25 blocs.
+    // write() l.237-353 amont, pré-buffer réduit à 4 paquets (80 ms) :
+    // la latence perçue comptait ~240 ms de pré-buffer + 100 ms de tampon
+    // AudioTrack, d’où la voix coupée en fin de phrase. File bornée à
+    // 8 paquets, éviction des silences en priorité, fondu 5 ms.
 
     private static boolean isQuietPcm(byte[] packet) {
         for (int i = 0; i + 1 < packet.length; i += 2) {
@@ -444,8 +445,8 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
     private void write(AudioTrack track, ParcelFileDescriptor input, AudioManager manager,
                        Method unregister, Object policy) {
         // Quality-first: retain speech instead of truncating bursts.
-        // 2 seconds of 20 ms PCM packets, with bounded producer backpressure.
-        ArrayBlockingQueue<byte[]> audio = new ArrayBlockingQueue<>(24);
+        // 160 ms of 20 ms PCM packets, with bounded producer backpressure.
+        ArrayBlockingQueue<byte[]> audio = new ArrayBlockingQueue<>(8);
         final java.util.concurrent.atomic.AtomicLong discarded = new java.util.concurrent.atomic.AtomicLong();
         Thread reader = new Thread(() -> {
             try (DataInputStream data = new DataInputStream(new ParcelFileDescriptor.AutoCloseInputStream(input))) {
@@ -490,21 +491,21 @@ public final class VirtualMicRoute extends IVirtualMicRoute.Stub {
         try {
             long startup = System.nanoTime();
             long waitUntil = startup + 5_000_000_000L;
-            while (running && audio.size() < 12 && System.nanoTime() < waitUntil)
+            while (running && audio.size() < 4 && System.nanoTime() < waitUntil)
                 Thread.sleep(5);
             if (!running) return;
             if (audio.isEmpty()) throw new IllegalStateException("No converted PCM within 5 seconds");
             Log.i(TAG, "Injector initial prebuffer=" + audio.size()
                     + " startupWaitMs=" + (System.nanoTime() - startup) / 1_000_000);
             while (running) {
-                if (!playing && audio.size() >= 12) playing = true;
+                if (!playing && audio.size() >= 4) playing = true;
                 byte[] packet = playing ? audio.poll() : null;
                 if (packet != null) { received++; receivedSamples += packet.length / 2; }
                 else {
                     missing++;
                     if (playing) { playing = false; gaps++; }
                 }
-                if (audio.size() >= 20) queueHigh++;
+                if (audio.size() >= 6) queueHigh++;
                 boolean hasSignal = false;
                 for (int i = 0; i < 960; i++) {
                     short value = packet == null ? 0 :

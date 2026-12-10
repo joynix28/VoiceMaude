@@ -361,7 +361,7 @@ fun HomeScreen(
 
         Spacer(Modifier.height(24.dp))
 
-        // ─── Bouton principal ────────────────────────────────────────────
+        // ─── Bouton principal + test de la voix ──────────────────────────
         when {
             snapshot.virtualState == VirtualMicState.ACTIVE -> {
                 Button(
@@ -375,11 +375,32 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.action_stop_local)) }
             }
-            snapshot.virtualReady -> {
-                Button(
-                    onClick = { engine.primaryVirtualAction(context) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.action_arm_virtual)) }
+            else -> {
+                if (snapshot.virtualReady) {
+                    Button(
+                        onClick = { engine.primaryVirtualAction(context) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.action_arm_virtual)) }
+                } else {
+                    Button(
+                        onClick = {
+                            val missing = engine.primaryVirtualAction(context)
+                            if (missing.isNotEmpty()) {
+                                pendingAction = PendingAction.ARM
+                                permissionLauncher.launch(missing.toTypedArray())
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.action_configure_virtual)) }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onNavigateToGuide,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.action_open_guide)) }
+                }
+
+                // Prévisualisation toujours disponible, même sans micro
+                // virtuel configuré : micro → VoxCore → haut-parleur.
                 Spacer(Modifier.height(8.dp))
                 FilledTonalButton(
                     onClick = {
@@ -398,23 +419,6 @@ fun HomeScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.action_start_local)) }
-            }
-            else -> {
-                Button(
-                    onClick = {
-                        val missing = engine.primaryVirtualAction(context)
-                        if (missing.isNotEmpty()) {
-                            pendingAction = PendingAction.ARM
-                            permissionLauncher.launch(missing.toTypedArray())
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.action_configure_virtual)) }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = onNavigateToGuide,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text(stringResource(R.string.action_open_guide)) }
             }
         }
 

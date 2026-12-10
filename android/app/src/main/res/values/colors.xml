@@ -6,5 +6,5 @@
 -->
 <resources>
     <!-- Fond clair : surface claire du thème (seed sarcelle). -->
-    <color name="voicemaude_window_background">#FFF5FBF9</color>
+    <color name="voicemaude_window_background">#FFFDF8F4</color>
 </resources>

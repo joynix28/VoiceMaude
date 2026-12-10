@@ -41,7 +41,7 @@ public final class NotificationHelper {
 
     private static void ensureQuietChannel(Context app) {
         NotificationChannel quiet = new NotificationChannel(
-                CHANNEL, "Silent voice conversion", NotificationManager.IMPORTANCE_MIN);
+                CHANNEL, "Conversion silencieuse", NotificationManager.IMPORTANCE_MIN);
         quiet.setSound(null, null);
         quiet.enableVibration(false);
         quiet.setShowBadge(false);
@@ -50,7 +50,7 @@ public final class NotificationHelper {
 
     private static void ensureAlertChannel(Context app) {
         NotificationChannel alerts = new NotificationChannel(
-                ALERT_CHANNEL, "VoiceMaude alerts", NotificationManager.IMPORTANCE_HIGH);
+                ALERT_CHANNEL, "Alertes VoiceMaude", NotificationManager.IMPORTANCE_HIGH);
         alerts.setShowBadge(true);
         manager(app).createNotificationChannel(alerts);
     }
@@ -73,14 +73,14 @@ public final class NotificationHelper {
         PendingIntent open = PendingIntent.getActivity(app, 24, new Intent(app, MainActivity.class), FLAGS);
         Notification.Builder notification = new Notification.Builder(app, CHANNEL)
                 .setSmallIcon(R.drawable.voracle_notification)
-                .setContentTitle("VoiceMaude · Micro virtuel")
+                .setContentTitle("VoiceMaude, micro virtuel")
                 .setContentIntent(open)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true);
         switch (state) {
             case OFF:
                 notification.setContentText(detail == null
-                        ? "Éteint · " + targetLabel : detail);
+                        ? "Éteint, " + targetLabel : detail);
                 notification.addAction(action(app, "arm", "Armer", 25));
                 break;
             case ARMING:
@@ -89,14 +89,14 @@ public final class NotificationHelper {
                 break;
             case PREPARED:
                 notification.setContentText(detail == null
-                        ? "Prêt · " + targetLabel + " — convertir ?" : detail);
+                        ? "Prêt, " + targetLabel + ". Convertir ?" : detail);
                 notification.addAction(action(app, "convert", "Convertir", 26));
                 notification.addAction(action(app, "stop", "Éteindre", 27));
                 break;
             case ACTIVE:
                 notification.setContentText(inputMuted
                         ? "Android a coupé le micro physique"
-                        : "Actif · Voix convertie → " + targetLabel);
+                        : "Actif, voix convertie vers " + targetLabel);
                 notification.addAction(action(app, "stop", "Arrêter", 27));
                 break;
         }
@@ -121,7 +121,7 @@ public final class NotificationHelper {
         PendingIntent open = PendingIntent.getActivity(app, 28, new Intent(app, MainActivity.class), FLAGS);
         Notification notification = new Notification.Builder(app, ALERT_CHANNEL)
                 .setSmallIcon(R.drawable.voracle_notification)
-                .setContentTitle("VoiceMaude · Shizuku à reconnecter")
+                .setContentTitle("VoiceMaude, Shizuku à reconnecter")
                 .setContentText(detail)
                 .setContentIntent(open)
                 .setAutoCancel(true)
@@ -145,7 +145,7 @@ public final class NotificationHelper {
         PendingIntent open = PendingIntent.getActivity(app, 29, new Intent(app, MainActivity.class), FLAGS);
         Notification notification = new Notification.Builder(app, ALERT_CHANNEL)
                 .setSmallIcon(R.drawable.voracle_notification)
-                .setContentTitle("VoiceMaude · Appel GSM détecté")
+                .setContentTitle("VoiceMaude, appel GSM")
                 .setContentText("La voix convertie ne peut pas être injectée dans un appel "
                         + "téléphonique (sans root / app système). Les appels VoIP "
                         + "(Discord, WhatsApp…) restent possibles.")

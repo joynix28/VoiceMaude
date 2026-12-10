@@ -4,5 +4,5 @@
   Reprend le fond amont Voracle rgb(11, 15, 20) pour le lancement en sombre.
 -->
 <resources>
-    <color name="voicemaude_window_background">#FF0B0F14</color>
+    <color name="voicemaude_window_background">#FF171310</color>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  VoiceMaude — chaînes françaises.
+  VoiceMaude, chaînes françaises.
   Propriétaire : agent Android UI. Ne pas traduire en anglais.
   Les clés SharedPreferences du moteur (selectedVoiceId, pitch, inputGain,
   volume, pre/post, preStrength/postStrength, steps, buffer, outputRateHz,
@@ -9,7 +9,7 @@
 -->
 <resources>
     <string name="app_name">VoiceMaude</string>
-    <string name="app_tagline">Micro virtuel · Conversion vocale locale</string>
+    <string name="app_tagline">Conversion vocale locale</string>
 
     <!-- Navigation -->
     <string name="nav_home">Accueil</string>
@@ -18,10 +18,10 @@
     <string name="nav_guide">Guide</string>
 
     <!-- Accueil -->
-    <string name="home_title">Microphone virtuel</string>
+    <string name="home_title">Ta voix convertie</string>
     <string name="home_controls">Contrôles</string>
     <string name="home_noise_intensity">Intensité</string>
-    <string name="home_subtitle">MICROPHONE VIRTUEL / ANDROID</string>
+    <string name="home_subtitle">Tout se passe sur ton téléphone</string>
     <string name="home_status_label">État</string>
     <string name="home_waveform_input">Entrée (micro)</string>
     <string name="home_waveform_output">Sortie (voix convertie)</string>
@@ -41,7 +41,7 @@
     <string name="home_noise_output">Sortie</string>
     <string name="home_input_device">Microphone physique</string>
     <string name="home_input_device_auto">Automatique</string>
-    <string name="home_local_note">Traitement 100 % local · VoxCore · Aucun audio n’est envoyé en ligne.</string>
+    <string name="home_local_note">Aucun audio ne quitte ton téléphone.</string>
 
     <!-- États du moteur -->
     <string name="state_stopped">Arrêté</string>
@@ -49,44 +49,44 @@
     <string name="state_virtual_active">Micro virtuel actif</string>
     <string name="state_virtual_arming">Préparation du micro virtuel…</string>
     <string name="state_virtual_prepared">Micro virtuel prêt</string>
-    <string name="state_engine_loading">Chargement de VoxCore…</string>
+    <string name="state_engine_loading">Chargement du moteur…</string>
 
     <!-- Actions principales -->
-    <string name="action_arm_virtual">Armer le micro virtuel</string>
-    <string name="action_start_local">Convertir (écoute locale)</string>
+    <string name="action_arm_virtual">Activer le micro virtuel</string>
+    <string name="action_start_local">Tester ma voix</string>
     <string name="action_stop_virtual">Arrêter le micro virtuel</string>
-    <string name="action_stop_local">Arrêter la conversion</string>
+    <string name="action_stop_local">Arrêter le test</string>
     <string name="action_configure_virtual">Configurer le micro virtuel</string>
     <string name="action_open_guide">Ouvrir le guide</string>
     <string name="action_open_settings">Ouvrir les réglages</string>
 
     <!-- Voix -->
     <string name="voices_title">Voix</string>
-    <string name="voices_subtitle">Voix locales · MeanVC2 + Vocos</string>
+    <string name="voices_subtitle">Choisis la voix que tu veux entendre</string>
     <string name="voices_applied_next_start">Voix appliquée au prochain démarrage du micro</string>
-    <string name="voices_note">La voix est chargée par VoxCore au démarrage de la conversion. Changer de voix pendant une session en cours ne prend effet qu’au prochain démarrage.</string>
+    <string name="voices_note">La voix se charge au prochain démarrage du micro.</string>
     <string name="voice_current">Actuelle</string>
 
     <!-- Réglages -->
     <string name="settings_title">Réglages</string>
     <string name="settings_audio">Audio</string>
     <string name="settings_output_rate">Fréquence de sortie</string>
-    <string name="settings_output_rate_desc">Modifiable pendant la conversion, sans désactiver le micro virtuel. 48 kHz est conseillé pour la compatibilité Android ; les fréquences plus faibles réduisent le débit, sans garantir une meilleure qualité.</string>
-    <string name="settings_steps">Étapes ODE</string>
-    <string name="settings_steps_desc">Nombre d’itérations de génération de VoxCore. Plus d’étapes peuvent améliorer la fidélité, mais augmentent le calcul et le risque de saccades. Valeur conseillée : 2.</string>
-    <string name="settings_buffer">Buffer audio (prochain démarrage)</string>
-    <string name="settings_buffer_desc">Seuil de préchargement de la lecture locale. Une valeur élevée stabilise le son, mais retarde son écoute. 350 ms est la valeur par défaut ; ce réglage ne garantit pas la stabilité du micro virtuel.</string>
+    <string name="settings_output_rate_desc">Se règle pendant la conversion. 48 kHz est le plus compatible avec Android.</string>
+    <string name="settings_steps">Qualité de conversion</string>
+    <string name="settings_steps_desc">Plus la valeur est haute, plus la voix est fidèle, mais plus le calcul est lourd. 2 est un bon équilibre.</string>
+    <string name="settings_buffer">Latence audio</string>
+    <string name="settings_buffer_desc">Une valeur basse réduit le retard. Une valeur haute stabilise mieux le son.</string>
     <string name="settings_monitor">Écoute locale (monitoring)</string>
-    <string name="settings_monitor_desc">Entendre sa voix convertie dans le haut-parleur pendant que le micro virtuel est actif. Porte un casque pour éviter le larsen.</string>
+    <string name="settings_monitor_desc">Entends ta voix convertie dans le haut-parleur. Mets un casque pour éviter le larsen.</string>
     <string name="settings_virtual_notice">Notification de contrôle du micro virtuel</string>
-    <string name="settings_virtual_notice_desc">Affiche la notification « Micro virtuel » avec les boutons Activer / Arrêter, même quand le micro est coupé.</string>
+    <string name="settings_virtual_notice_desc">Garde les boutons du micro virtuel dans les notifications.</string>
     <string name="settings_system">Système</string>
     <string name="settings_open_app_settings">Paramètres de l’application</string>
     <string name="settings_open_accessibility">Paramètres d’accessibilité</string>
     <string name="settings_open_battery">Désactiver l’optimisation de la batterie</string>
     <string name="settings_open_overlay">Autoriser l’affichage par-dessus</string>
     <string name="settings_about">À propos</string>
-    <string name="settings_about_body">VoiceMaude 1.0.1-voicemaude\nMoteur VoxCore (MeanVC2 + Vocos), conversion 100 % locale, 48 kHz par blocs de 20 ms.\nBasé sur Voracle (fox3000foxy), licence libre — voir le guide.</string>
+    <string name="settings_about_body">VoiceMaude 1.0.2\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
 
     <!-- Guide / onboarding -->
     <string name="guide_title">Guide d’installation</string>
@@ -97,19 +97,19 @@
     <string name="guide_brand_oneplus">OnePlus</string>
     <string name="guide_brand_oppo">Oppo</string>
     <string name="guide_shizuku_title">Shizuku : le pont privilégié</string>
-    <string name="guide_shizuku_body">Le micro virtuel a besoin de Shizuku (mode ADB) pour injecter l’audio converti dans les applis. Installe Shizuku, démarre-le par ADB (sans fil ou via PC), puis autorise VoiceMaude dans Shizuku.</string>
+    <string name="guide_shizuku_body">Shizuku donne à VoiceMaude l’accès nécessaire au micro virtuel. Installe-le, démarre-le en mode ADB, puis autorise VoiceMaude.</string>
     <string name="guide_open_shizuku">Ouvrir Shizuku</string>
     <string name="guide_restricted_title">Xiaomi : « Paramètres restreints »</string>
-    <string name="guide_restricted_body">Sur Xiaomi (MIUI / HyperOS), une appli installée hors Play Store ne peut pas activer un service d’accessibilité tant que les « Paramètres restreints » ne sont pas autorisés : Paramètres → Applis → VoiceMaude → autoriser « Paramètres restreints » (menu ⋮ en haut à droite sur certaines versions). Sans cette étape, Shizuku ne peut pas démarrer le micro virtuel.</string>
+    <string name="guide_restricted_body">Sur Xiaomi, autorise « Paramètres restreints » pour VoiceMaude. Sans cela, le service d’accessibilité reste bloqué.</string>
     <string name="guide_open_app_settings">Ouvrir les paramètres de VoiceMaude</string>
     <string name="guide_accessibility_title">Service d’accessibilité</string>
-    <string name="guide_accessibility_body">Le micro virtuel passe par le service d’accessibilité VoiceMaude, qui ouvre le micro physique quand une appli enregistre. Active-le dans Paramètres → Accessibilité → VoiceMaude.</string>
+    <string name="guide_accessibility_body">Active VoiceMaude dans Paramètres → Accessibilité. Le service ouvre le micro physique quand une appli enregistre.</string>
     <string name="guide_open_accessibility">Ouvrir les paramètres d’accessibilité</string>
     <string name="guide_battery_title">Batterie : ne pas optimiser</string>
-    <string name="guide_battery_body">Pour que la conversion continue en arrière-plan et après un redémarrage, désactive l’optimisation de la batterie pour VoiceMaude et pour Shizuku.</string>
+    <string name="guide_battery_body">Désactive l’optimisation de la batterie pour VoiceMaude et Shizuku.</string>
     <string name="guide_open_battery">Ouvrir les paramètres de batterie</string>
     <string name="guide_overlay_title">Affichage par-dessus les autres applis</string>
-    <string name="guide_overlay_body">Autorise VoiceMaude à s’afficher par-dessus les autres applis pour garder le bouton flottant et les contrôles accessibles pendant un appel ou un enregistrement.</string>
+    <string name="guide_overlay_body">Autorise l’affichage par-dessus les autres applis pour garder le bouton flottant accessible.</string>
     <string name="guide_open_overlay">Ouvrir le réglage d’affichage</string>
     <string name="guide_samsung_steps">1. Installe Shizuku et démarre-le en mode ADB sans fil.\n2. Dans Shizuku, autorise VoiceMaude.\n3. Active le service d’accessibilité VoiceMaude.\n4. Paramètres → Batterie → VoiceMaude → « Non optimisée ».\n5. Dans VoiceMaude, arme le micro virtuel puis lance l’enregistrement dans ton appli (ex. Enregistreur vocal Samsung).</string>
     <string name="guide_xiaomi_steps">1. Paramètres → Applis → VoiceMaude → autoriser « Paramètres restreints » (indispensable, sinon le service d’accessibilité reste bloqué).\n2. Installe Shizuku et démarre-le en mode ADB sans fil.\n3. Dans Shizuku, autorise VoiceMaude.\n4. Active le service d’accessibilité VoiceMaude.\n5. Paramètres → Applis → VoiceMaude → Économie de batterie → « Sans restriction », et active le démarrage automatique.\n6. Dans VoiceMaude, arme le micro virtuel puis lance l’enregistrement dans ton appli.</string>
@@ -117,9 +117,12 @@
     <string name="guide_oneplus_steps">1. Installe Shizuku et démarre-le en mode ADB sans fil.\n2. Dans Shizuku, autorise VoiceMaude.\n3. Active le service d’accessibilité VoiceMaude.\n4. Paramètres → Batterie → Optimisation → VoiceMaude → « Ne pas optimiser », et autorise le lancement automatique.\n5. Dans VoiceMaude, arme le micro virtuel puis lance l’enregistrement dans ton appli.</string>
     <string name="guide_oppo_steps">1. Installe Shizuku et démarre-le en mode ADB sans fil.\n2. Dans Shizuku, autorise VoiceMaude.\n3. Active le service d’accessibilité VoiceMaude.\n4. Paramètres → Batterie → VoiceMaude → autorise l’activité en arrière-plan et le lancement automatique.\n5. Dans VoiceMaude, arme le micro virtuel puis lance l’enregistrement dans ton appli.</string>
 
+    <string name="guide_call_title">Appels : ce qui marche</string>
+    <string name="guide_call_body">Un appel SIM classique ne peut pas être modifié sans root. Pour WhatsApp, Discord, Telegram ou Meet, active le micro virtuel avant l’appel, puis choisis « VoiceMaude Virtual Microphone » si l’appli propose un choix de micro. Mets un casque pour éviter le larsen.</string>
+
     <!-- Onboarding -->
     <string name="onboarding_title">Bienvenue dans VoiceMaude</string>
-    <string name="onboarding_subtitle">Quelques réglages, et ta voix change partout — sans quitter ton téléphone.</string>
+    <string name="onboarding_subtitle">Quelques réglages, puis ta voix change partout.</string>
     <string name="onboarding_continue">Continuer</string>
     <string name="onboarding_check_status">Vérifier à nouveau</string>
     <string name="onboarding_step_mic">Microphone</string>
@@ -148,8 +151,8 @@
     <string name="onboarding_shizuku_denied">Shizuku a refusé l’autorisation. Réessaie depuis Shizuku, puis vérifie à nouveau.</string>
 
     <!-- Réglages custom par profil de voix -->
-    <string name="custom_title">Réglages custom</string>
-    <string name="custom_subtitle">Réglages enregistrés pour cette voix uniquement. Changer de voix recharge son propre profil.</string>
+    <string name="custom_title">Réglages de la voix</string>
+    <string name="custom_subtitle">Ces réglages sont propres à cette voix.</string>
     <string name="custom_pitch">Pitch</string>
     <string name="custom_treble">Aigus (EQ hautes fréquences)</string>
     <string name="custom_bass">Graves (EQ basses fréquences)</string>

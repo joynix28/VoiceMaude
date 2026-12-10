@@ -47,10 +47,10 @@ class VoiceProfileStore(context: Context) {
         const val DEFAULT_BASS = 0
         const val DEFAULT_TEMPO = 100
         const val DEFAULT_FORMANT = 0
-        const val TREBLE_MIN = -100
-        const val TREBLE_MAX = 100
-        const val BASS_MIN = -100
-        const val BASS_MAX = 100
+        const val TREBLE_MIN = -12
+        const val TREBLE_MAX = 12
+        const val BASS_MIN = -12
+        const val BASS_MAX = 12
         const val TEMPO_MIN = 50
         const val TEMPO_MAX = 150
         const val FORMANT_MIN = -12
@@ -78,8 +78,10 @@ class VoiceProfileStore(context: Context) {
             postNoise = prefs.getBoolean(key(voiceId, "post"), s.postNoise),
             postStrength = prefs.getInt(key(voiceId, "postStrength"), s.postStrength),
             steps = prefs.getInt(key(voiceId, "steps"), s.steps),
-            treble = prefs.getInt(key(voiceId, "treble"), DEFAULT_TREBLE),
-            bass = prefs.getInt(key(voiceId, "bass"), DEFAULT_BASS),
+            treble = prefs.getInt(key(voiceId, "treble"), DEFAULT_TREBLE)
+                .coerceIn(TREBLE_MIN, TREBLE_MAX),
+            bass = prefs.getInt(key(voiceId, "bass"), DEFAULT_BASS)
+                .coerceIn(BASS_MIN, BASS_MAX),
             tempo = prefs.getInt(key(voiceId, "tempo"), DEFAULT_TEMPO),
             formant = prefs.getInt(key(voiceId, "formant"), DEFAULT_FORMANT),
         )
@@ -112,6 +114,8 @@ class VoiceProfileStore(context: Context) {
         settings.setPostNoise(profile.postNoise)
         settings.setPostStrength(profile.postStrength)
         settings.setSteps(profile.steps)
+        settings.setTreble(profile.treble)
+        settings.setBass(profile.bass)
     }
 
     /** À appeler à chaque sélection de voix : charge le profil et l'applique au moteur. */
@@ -176,12 +180,12 @@ class VoiceProfileStore(context: Context) {
     fun setSteps(value: Int, settings: VoiceSettings) =
         updateCurrent(settings) { it.copy(steps = value.coerceIn(1, 8)) }
 
-    // ─── Paramètres custom : profil seul (moteur non branché pour l'instant) ──
-    fun setTreble(value: Int) =
-        updateCustom { it.copy(treble = value.coerceIn(TREBLE_MIN, TREBLE_MAX)) }
+    // ─── Paramètres custom : EQ désormais appliqué en direct ────────────────
+    fun setTreble(value: Int, settings: VoiceSettings) =
+        updateCurrent(settings) { it.copy(treble = value.coerceIn(TREBLE_MIN, TREBLE_MAX)) }
 
-    fun setBass(value: Int) =
-        updateCustom { it.copy(bass = value.coerceIn(BASS_MIN, BASS_MAX)) }
+    fun setBass(value: Int, settings: VoiceSettings) =
+        updateCurrent(settings) { it.copy(bass = value.coerceIn(BASS_MIN, BASS_MAX)) }
 
     fun setTempo(value: Int) =
         updateCustom { it.copy(tempo = value.coerceIn(TEMPO_MIN, TEMPO_MAX)) }

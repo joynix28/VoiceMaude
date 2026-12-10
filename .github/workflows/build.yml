@@ -198,13 +198,29 @@ jobs:
       # ------------------------------------------------------------------
       - name: Check voice embeddings
         run: |
-          count=$(ls android/app/src/main/assets/voices/*.f32 2>/dev/null | wc -l)
-          if [ "$count" -ne 7 ]; then
-            echo "::error::Embeddings de voix manquants : $count/7 fichiers .f32 dans android/app/src/main/assets/voices/ (attendus : skye, sebastien, axel, harper, quinn, justus, solara)."
-            echo "Voir MODELS.md (section Embeddings) pour la procédure à confirmer."
-            exit 1
-          fi
-          echo "Embeddings OK : $count/7"
+          python3 - "$GITHUB_WORKSPACE/catalog/voices.json" "$GITHUB_WORKSPACE/android/app/src/main/assets" <<'EOF'
+          import hashlib, json, pathlib, sys
+          catalog = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          root = pathlib.Path(sys.argv[2])
+          errors = []
+          for voice in catalog["voices"]:
+              asset = voice["embedding"]["asset"]
+              path = root / asset
+              if not path.is_file():
+                  errors.append(f"{voice['id']}: {asset} absent")
+                  continue
+              data = path.read_bytes()
+              if len(data) != voice["embedding"]["size"]:
+                  errors.append(f"{voice['id']}: taille {len(data)} != {voice['embedding']['size']}")
+              digest = hashlib.sha256(data).hexdigest()
+              if digest != voice["embedding"]["sha256"]:
+                  errors.append(f"{voice['id']}: sha256 {digest[:16]}… != {voice['embedding']['sha256'][:16]}…")
+          if errors:
+              for error in errors:
+                  print(f"::error::Embedding invalide — {error}")
+              sys.exit(1)
+          print(f"Embeddings OK : {len(catalog['voices'])} voix vérifiées (taille + SHA-256)")
+          EOF
 
       - name: Build debug APK
         working-directory: android
@@ -220,6 +236,9 @@ jobs:
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/VoiceMaude-debug.apk
           ls -lh dist/
+
+      - name: Prepare browser extensions (runtime WASM + embeddings)
+        run: python3 tools/prepare-browser-extensions.py
 
       - name: Package browser extensions (si dossiers complets)
         run: |

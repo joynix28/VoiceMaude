@@ -79,12 +79,12 @@ fun WaveformView(
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "— $inputLabel",
+            text = inputLabel,
             style = MaterialTheme.typography.bodySmall,
             color = onSurfaceVariant,
         )
         Text(
-            text = "— $outputLabel",
+            text = outputLabel,
             style = MaterialTheme.typography.bodySmall,
             color = onSurfaceVariant,
         )

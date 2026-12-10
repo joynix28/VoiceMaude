@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VoiceMaude — icône de lancement. Micro posé sur un fond sable,
+     accent terre cuite et vagues olive : lisible même en petit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FDF3EA" android:pathData="M0,0h108v108h-108z"/>
+    <path android:fillColor="#8C4A2F"
+        android:pathData="M46,31 Q46,22 54,22 Q62,22 62,31 L62,56 Q62,65 54,65 Q46,65 46,56 Z"/>
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="#8C4A2F" android:strokeWidth="5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M37,52 Q37,73 54,73 Q71,73 71,52"/>
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="#8C4A2F" android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M54,73 L54,85 M44,85 L64,85"/>
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="#5C6134" android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M29,40 Q23,48 29,56"/>
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="#5C6134" android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M79,40 Q85,48 79,56"/>
+</vector>

@@ -8,9 +8,9 @@ import androidx.compose.ui.unit.dp
 internal val VoiceMaudeShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(24.dp),
 )
 
 internal object VoiceMaudeShapeTokens {

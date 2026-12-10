@@ -132,6 +132,174 @@
         "asset": "models_int8/vocos.onnx",
         "sample_rate": 16000
       }
+    },
+    {
+      "id": "malo",
+      "name": "Malo",
+      "engine": "meanvc2",
+      "gender": "male",
+      "derived": {
+        "kind": "embedding_mix",
+        "from": [
+          "axel",
+          "justus"
+        ],
+        "weights": [
+          0.55,
+          0.45
+        ]
+      },
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "embedding": {
+        "asset": "voices/malo.f32",
+        "size": 1024,
+        "sha256": "726005ffcdc24477027d55ac863a46c27a700148a7d9edf3d2e1e63ce60d9c23"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
+    },
+    {
+      "id": "noe",
+      "name": "Noé",
+      "engine": "meanvc2",
+      "gender": "male",
+      "derived": {
+        "kind": "embedding_mix",
+        "from": [
+          "sebastien",
+          "axel"
+        ],
+        "weights": [
+          0.65,
+          0.35
+        ]
+      },
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "embedding": {
+        "asset": "voices/noe.f32",
+        "size": 1024,
+        "sha256": "c7fb1608b4adba9a64e208dc077e63cbcbc70cd570a8c318437b96f7089f574e"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
+    },
+    {
+      "id": "tristan",
+      "name": "Tristan",
+      "engine": "meanvc2",
+      "gender": "male",
+      "derived": {
+        "kind": "embedding_mix",
+        "from": [
+          "sebastien",
+          "justus"
+        ],
+        "weights": [
+          0.4,
+          0.6
+        ]
+      },
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "embedding": {
+        "asset": "voices/tristan.f32",
+        "size": 1024,
+        "sha256": "f36542f5503ec6752743ca439351e45a51ccf9cd5015746482a6563255f74468"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
+    },
+    {
+      "id": "lina",
+      "name": "Lina",
+      "engine": "meanvc2",
+      "gender": "female",
+      "derived": {
+        "kind": "embedding_mix",
+        "from": [
+          "skye",
+          "harper"
+        ],
+        "weights": [
+          0.6,
+          0.4
+        ]
+      },
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "embedding": {
+        "asset": "voices/lina.f32",
+        "size": 1024,
+        "sha256": "870f08b0081fe4ab77dd6375da8a0405068e0caf51555ef28f975b8506aa9e99"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
+    },
+    {
+      "id": "maelle",
+      "name": "Maëlle",
+      "engine": "meanvc2",
+      "gender": "female",
+      "derived": {
+        "kind": "embedding_mix",
+        "from": [
+          "quinn",
+          "solara"
+        ],
+        "weights": [
+          0.4,
+          0.6
+        ]
+      },
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "embedding": {
+        "asset": "voices/maelle.f32",
+        "size": 1024,
+        "sha256": "88b7234795edcaaeffccb6359c1b69efa4375a7c0d322be660d5a83515a60fb6"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
+    },
+    {
+      "id": "zoe",
+      "name": "Zoé",
+      "engine": "meanvc2",
+      "gender": "female",
+      "derived": {
+        "kind": "embedding_mix",
+        "from": [
+          "skye",
+          "solara"
+        ],
+        "weights": [
+          0.5,
+          0.5
+        ]
+      },
+      "description": "Variante dérivée par interpolation d'embeddings — pas une identité vocale enregistrée.",
+      "embedding": {
+        "asset": "voices/zoe.f32",
+        "size": 1024,
+        "sha256": "d94fbcb54f1b6516be94ba0be4a84d347e2c847ac85d63df08f1f87d678d5396"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
     }
   ]
 }

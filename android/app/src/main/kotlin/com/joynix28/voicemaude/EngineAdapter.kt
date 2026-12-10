@@ -44,13 +44,11 @@ class EngineAdapter : VoiceEngine {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    // Paramètres custom (aigus / graves / tempo / formant) : la signature native
-    // amont convert(engine, input, steps, voice, pre, post, preStrength,
-    // postStrength, pitch) n'en accepte AUCUN. Retourne donc emptySet() tant que
-    // l'agent Audio n'a pas branché ces paramètres côté moteur. L'UI affiche
-    // alors les curseurs comme « Non supporté » (valeurs persistées par profil
-    // quand même, pour être appliquées dès que le support arrive).
-    override fun supportedCustomParams(): Set<CustomParam> = emptySet()
+    // Graves/aigus : appliqués en direct par AudioEq dans ConversionService,
+    // après la conversion (biquad shelves 220 Hz / 4,2 kHz). Tempo et formant
+    // ne sont pas encore câblés et ne sont plus affichés dans l'UI.
+    override fun supportedCustomParams(): Set<CustomParam> =
+        setOf(CustomParam.BASS, CustomParam.TREBLE)
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(VoiceSettings.PREFS_NAME, Context.MODE_PRIVATE)
@@ -112,7 +110,7 @@ class EngineAdapter : VoiceEngine {
         if (virtualReady(context)) {
             if (ConversionService.active) {
                 // Arrêter d'abord l'écoute locale, puis armer (attente max 8 s).
-                ConversionService.status = "Passage de l’écoute locale au micro virtuel…"
+                ConversionService.status = "Passage au micro virtuel…"
                 context.startService(
                     Intent(context, ConversionService::class.java)
                         .setAction(ConversionService.STOP),
@@ -123,7 +121,7 @@ class EngineAdapter : VoiceEngine {
                         if (!ConversionService.active) VirtualMicControls.arm(context)
                         else if (android.os.SystemClock.uptimeMillis() < deadline) {
                             mainHandler.postDelayed(this, 100)
-                        } else ConversionService.status = "Conversion toujours active : réessaie"
+                        } else ConversionService.status = "La conversion tourne encore, réessaie."
                     }
                 }
                 mainHandler.postDelayed(wait, 100)
@@ -147,13 +145,13 @@ class EngineAdapter : VoiceEngine {
 
     private fun connectShizuku(context: Context) {
         if (!VirtualMicControls.shizukuConnected()) {
-            ConversionService.status = "Start Shizuku, then enable virtual mic controls again"
+            ConversionService.status = "Démarre Shizuku, puis réactive le micro virtuel."
         } else if (!VirtualMicControls.shizukuReady()) {
             if (!VirtualMicControls.requestShizukuPermission(VIRTUAL_PERMISSIONS)) {
-                ConversionService.status = "Shizuku disconnected; reconnect in Shizuku"
+                ConversionService.status = "Shizuku est déconnecté. Reconnecte-le."
             }
         } else {
-            ConversionService.status = "Virtual mic controls are in the notification shade"
+            ConversionService.status = "Les contrôles sont dans les notifications."
         }
         VirtualMicControls.show(context, null)
     }
@@ -204,7 +202,7 @@ class EngineAdapter : VoiceEngine {
             }
             MIC_PERMISSION -> {
                 if (hasMicPermission(activity)) launchService(activity)
-                else ConversionService.status = "Microphone permission denied"
+                else ConversionService.status = "Accès au micro refusé."
                 return true
             }
         }

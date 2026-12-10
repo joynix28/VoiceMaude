@@ -16,7 +16,7 @@
     <queries>
         <package android:name="com.dimowner.audiorecorder" />
     </queries>
-    <application android:icon="@drawable/voracle_launcher" android:label="VoiceMaude" android:theme="@style/Theme.VoiceMaude.Splash">
+    <application android:icon="@drawable/voicemaude_launcher" android:label="VoiceMaude" android:theme="@style/Theme.VoiceMaude.Splash">
         <provider android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"

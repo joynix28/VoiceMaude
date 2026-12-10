@@ -55,6 +55,8 @@ class VoiceSettings(context: Context) {
         const val KEY_BUFFER = "buffer"
         const val KEY_OUTPUT_RATE_HZ = "outputRateHz"
         const val KEY_OUTPUT_RATE_KHZ_LEGACY = "outputRateKhz"
+        const val KEY_TREBLE = "treble"
+        const val KEY_BASS = "bass"
         const val KEY_MONITOR = "monitor"
         const val KEY_VIRTUAL_NOTICE = "virtualNotice"
         const val KEY_INPUT_DEVICE_ID = "inputDeviceId"
@@ -74,7 +76,7 @@ class VoiceSettings(context: Context) {
         const val DEFAULT_POST = true
         const val DEFAULT_POST_STRENGTH = 70
         const val DEFAULT_STEPS = 2
-        const val DEFAULT_BUFFER_MS = 350
+        const val DEFAULT_BUFFER_MS = 150
         const val DEFAULT_OUTPUT_RATE_HZ = 48000
         const val DEFAULT_INPUT_DEVICE_ID = -1
     }
@@ -134,6 +136,8 @@ class VoiceSettings(context: Context) {
     fun setBufferMs(value: Int) = apply { prefs.edit().putInt(KEY_BUFFER, value.coerceIn(40, 350)).apply(); refresh() }
     fun setOutputRateHz(value: Int) = apply { prefs.edit().putInt(KEY_OUTPUT_RATE_HZ, value).apply(); refresh() }
     fun setMonitor(enabled: Boolean) = apply { prefs.edit().putBoolean(KEY_MONITOR, enabled).apply(); refresh() }
+    fun setTreble(db: Int) = apply { prefs.edit().putInt(KEY_TREBLE, db.coerceIn(-12, 12)).apply(); refresh() }
+    fun setBass(db: Int) = apply { prefs.edit().putInt(KEY_BASS, db.coerceIn(-12, 12)).apply(); refresh() }
     fun setVirtualNotice(enabled: Boolean) = apply { prefs.edit().putBoolean(KEY_VIRTUAL_NOTICE, enabled).apply(); refresh() }
     fun setInputDeviceId(id: Int) = apply { prefs.edit().putInt(KEY_INPUT_DEVICE_ID, id).apply(); refresh() }
     fun setOnboardingDone(done: Boolean) = apply { prefs.edit().putBoolean(KEY_ONBOARDING_DONE, done).apply(); refresh() }

@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit;
 
 public final class VoiceMaudeAccessibilityService extends AccessibilityService {
     private static final String TAG = "VoracleA11y";
-    private static final ArrayBlockingQueue<short[]> pcmQueue = new ArrayBlockingQueue<>(8);
+    private static final ArrayBlockingQueue<short[]> pcmQueue = new ArrayBlockingQueue<>(4);
     private static volatile boolean connected;
     private static volatile boolean captureRequested;
     static void setCaptureEnabled(boolean enabled) {
@@ -58,23 +58,22 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
     private void probe() {
         AudioRecord mic = null;
         try {
-            mic = new AudioRecord.Builder().setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
-                .setPrivacySensitive(false)
-                .setAudioFormat(new AudioFormat.Builder().setSampleRate(48000)
-                    .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-                .setBufferSizeInBytes(19200).build();
-            if (mic.getState() != AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("mic not initialized");
-            Log.i(TAG, "Accessibility capture ready (idle until enabled)");
+            Log.i(TAG, "Accessibility capture thread ready (AudioRecord created only while active)");
             int selectedDevice = Integer.MIN_VALUE;
             short[] samples = new short[960];
             int blocks = 0, nonzero = 0, peak = 0;
             while (running) {
                 if (!captureRequested) {
-                    if (mic.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) {
-                        mic.stop();
+                    if (mic != null) {
+                        // Libère réellement le micro pendant l'inactivité :
+                        // garder un AudioRecord construit réserve le micro et
+                        // peut empêcher une appli d'enregistrement de démarrer.
+                        try { mic.stop(); } catch (Exception ignored) {}
+                        mic.release();
+                        mic = null;
+                        selectedDevice = Integer.MIN_VALUE;
                         pcmQueue.clear();
-                        Log.i(TAG, "Microphone stopped (Voracle off)");
+                        Log.i(TAG, "Microphone released (VoiceMaude off)");
                     }
                     Thread.sleep(100);
                     continue;
@@ -82,7 +81,11 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
                 // Debug-only, paced PCM fixture: bypasses the physical microphone.
                 File fixture = new File(getFilesDir(), "debug-input-48k-s16le.pcm");
                 if (BuildConfig.DEBUG && fixture.isFile()) {
-                    if (mic.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) mic.stop();
+                    if (mic != null) {
+                        try { mic.stop(); } catch (Exception ignored) {}
+                        mic.release();
+                        mic = null;
+                    }
                     Log.i(TAG, "Using synthetic PCM fixture " + fixture.length() + " bytes");
                     long next = System.nanoTime();
                     try (DataInputStream fixtureInput = new DataInputStream(new FileInputStream(fixture))) {
@@ -107,6 +110,22 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
                     while (running && captureRequested) Thread.sleep(100);
                     continue;
                 }
+                if (mic == null) {
+                    mic = new AudioRecord.Builder()
+                        .setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+                        .setPrivacySensitive(false)
+                        .setAudioFormat(new AudioFormat.Builder().setSampleRate(48000)
+                            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+                        .setBufferSizeInBytes(9600).build();
+                    if (mic.getState() != AudioRecord.STATE_INITIALIZED) {
+                        mic.release();
+                        mic = null;
+                        throw new IllegalStateException("mic not initialized");
+                    }
+                    selectedDevice = Integer.MIN_VALUE;
+                    Log.i(TAG, "Accessibility capture opened on demand");
+                }
                 int wantedDevice = getSharedPreferences(ConversionService.PREFERENCES, MODE_PRIVATE)
                         .getInt("inputDeviceId", -1);
                 if (wantedDevice != selectedDevice) {
@@ -122,7 +141,7 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
                 }
                 if (mic.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
                     mic.startRecording();
-                    Log.i(TAG, "Microphone started (Voracle on)");
+                    Log.i(TAG, "Microphone started (VoiceMaude on)");
                 }
                 int n = mic.read(samples, 0, samples.length, AudioRecord.READ_BLOCKING);
                 if (n <= 0) { Log.e(TAG, "read=" + n); break; }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BatteryFull
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Shield
@@ -143,6 +144,15 @@ fun GuideScreen(engine: VoiceEngine) {
             icon = Icons.Outlined.LockOpen,
             actionLabel = stringResource(R.string.guide_open_accessibility),
             onAction = { engine.openAccessibilitySettings(context) },
+        )
+
+        // ─── Appels ──────────────────────────────────────────────────────
+        GuideCard(
+            title = stringResource(R.string.guide_call_title),
+            body = stringResource(R.string.guide_call_body),
+            icon = Icons.Outlined.Call,
+            actionLabel = stringResource(R.string.settings_open_app_settings),
+            onAction = { engine.openAppDetailsSettings(context) },
         )
 
         // ─── Batterie ────────────────────────────────────────────────────

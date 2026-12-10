@@ -201,7 +201,7 @@ public final class FloatingButtonService extends Service {
         notifications.createNotificationChannel(quiet);
         return new android.app.Notification.Builder(this, NotificationHelper.CHANNEL)
                 .setSmallIcon(R.drawable.voracle_notification)
-                .setContentTitle("VoiceMaude · Micro virtuel")
+                .setContentTitle("VoiceMaude, micro virtuel")
                 .setContentText("Bouton flottant actif")
                 .setOngoing(true)
                 .build();

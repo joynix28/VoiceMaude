@@ -31,7 +31,14 @@ android/app/.cxx/
 web/runtime/
 extension/chromium/wasm/assets
 extension/chromium/wasm/runtime
+extension/*/wasm/assets
+extension/*/wasm/runtime
+extension/firefox-mv2/wasm/
+extension/firefox-mv3/wasm/
 
 # Deps natives telechargees par le workflow CI a chaque build
 # (ONNX Runtime, PocketFFT, RubberBand) : ne pas versionner.
 vendor/
+
+# Licences copiées dans les zips d'extension par le script de préparation
+extension/*/licenses/

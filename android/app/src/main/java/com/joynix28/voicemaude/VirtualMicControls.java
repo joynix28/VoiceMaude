@@ -221,19 +221,19 @@ public final class VirtualMicControls extends BroadcastReceiver {
     static void arm(Context app) {
         if (ConversionService.active) {
             ConversionService.status = "Arrête d’abord l’écoute locale";
-            show(app, "Stop the current microphone session first");
+            show(app, "Arrête d’abord l’écoute locale.");
             return;
         }
         if (!VoiceMaudeAccessibilityService.available()) {
             ConversionService.status = "Active le service d’accessibilité VoiceMaude";
-            show(app, "Enable VoiceMaude accessibility service first");
+            show(app, "Active le service d’accessibilité VoiceMaude.");
             openAccessibilitySettings(app);
             return;
         }
         try {
             if (!shizukuReady()) {
                 ConversionService.status = "Shizuku indisponible ou permission manquante";
-                show(app, "Open VoiceMaude to connect Shizuku");
+                show(app, "Ouvre VoiceMaude pour connecter Shizuku.");
                 return;
             }
             // Généralisation amont (l.101 : uid = -1, routage global) :
@@ -258,26 +258,26 @@ public final class VirtualMicControls extends BroadcastReceiver {
                         }
                         state = State.PREPARED;
                         markArmed(app, true);
-                        ConversionService.status = "Virtual microphone ready";
+                        ConversionService.status = "Micro virtuel prêt";
                         show(app, null);
                         begin(app);
                     } catch (Exception error) {
-                        finish(app, "Could not arm: " + error.getMessage(), false);
+                        finish(app, "Impossible d’activer le micro : " + error.getMessage(), false);
                     }
                 }
 
                 @Override public void onServiceDisconnected(ComponentName name) {
-                    if (connection == this) finish(app, "Shizuku disconnected", true);
+                    if (connection == this) finish(app, "Shizuku s’est déconnecté.", true);
                 }
             };
             Shizuku.bindUserService(arguments, connection);
             ServiceConnection pending = connection;
             new android.os.Handler(app.getMainLooper()).postDelayed(() -> {
                 if (state == State.ARMING && connection == pending)
-                    finish(app, "Shizuku did not respond", false);
+                    finish(app, "Shizuku ne répond pas.", false);
             }, ARM_TIMEOUT_MS);
         } catch (Exception error) {
-            finish(app, "Could not arm: " + error.getMessage(), false);
+            finish(app, "Impossible d’activer le micro : " + error.getMessage(), false);
         }
     }
 
@@ -306,7 +306,7 @@ public final class VirtualMicControls extends BroadcastReceiver {
                 app.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (RuntimeException ignored) {
-                show(app, "Open Settings > Accessibility > VoiceMaude");
+                show(app, "Ouvre Paramètres, Accessibilité, VoiceMaude.");
             }
         }
     }
@@ -316,19 +316,19 @@ public final class VirtualMicControls extends BroadcastReceiver {
             app.startForegroundService(new Intent(app, ConversionService.class)
                     .setAction(ConversionService.START_VIRTUAL));
         } catch (RuntimeException error) {
-            show(app, "Open VoiceMaude to start conversion");
+            show(app, "Ouvre VoiceMaude pour lancer la conversion.");
         }
     }
 
     static boolean claimStart(Context app) {
         if (state != State.PREPARED) return false;
         if (app.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            show(app, "Open VoiceMaude and grant microphone access");
+            show(app, "Ouvre VoiceMaude et autorise le micro.");
             return false;
         }
         try {
             if (route == null || !VoiceMaudeAccessibilityService.available()) {
-                show(app, "Enable VoiceMaude accessibility service first");
+                show(app, "Active le service d’accessibilité VoiceMaude.");
                 return false;
             }
             state = State.ACTIVE;
@@ -338,7 +338,7 @@ public final class VirtualMicControls extends BroadcastReceiver {
             show(app, null);
             return true;
         } catch (Exception error) {
-            show(app, "Recording check failed: " + error.getMessage());
+            show(app, "Vérification du micro impossible : " + error.getMessage());
             return false;
         }
     }
@@ -349,7 +349,7 @@ public final class VirtualMicControls extends BroadcastReceiver {
             missingTargetChecks = route != null && route.isTargetRecording() ? 0 : missingTargetChecks + 1;
             // Keep the virtual microphone armed between target recordings.
         } catch (Exception failure) {
-            finish(app, "Shizuku recording check failed", true);
+            finish(app, "La vérification Shizuku a échoué.", true);
             return;
         }
         if (inputMuted != muted) {
@@ -378,7 +378,7 @@ public final class VirtualMicControls extends BroadcastReceiver {
             app.startService(new Intent(app, ConversionService.class).setAction(ConversionService.STOP));
         }
         if (reason != null) ConversionService.status = reason;
-        else if (!ConversionService.active) ConversionService.status = "Virtual microphone off";
+        else if (!ConversionService.active) ConversionService.status = "Micro virtuel arrêté";
         show(app, reason);
     }
 
@@ -389,12 +389,12 @@ public final class VirtualMicControls extends BroadcastReceiver {
 
     // ── Pompe PCM vers le service utilisateur (amont l.291-368, reprise) ────
     // Ré-échantillonnage linéaire avec état vers le 48 kHz fixe de
-    // l'injecteur ; file bornée de 5 paquets, on préfère l'audio frais à
-    // une latence qui grandit.
+    // l'injecteur ; file bornée de 3 paquets (60 ms), on préfère l'audio
+    // frais à une latence qui grandit.
 
     private static final class Output {
         private final ParcelFileDescriptor.AutoCloseOutputStream pipe;
-        private final ArrayBlockingQueue<byte[]> queue = new ArrayBlockingQueue<>(5);
+        private final ArrayBlockingQueue<byte[]> queue = new ArrayBlockingQueue<>(3);
         private final Thread worker;
 
         Output(ParcelFileDescriptor file) {
