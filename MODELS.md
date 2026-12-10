@@ -134,8 +134,9 @@ ne correspond pas à `catalog/voices.json`.
 
 ## Embeddings de voix — récupérés et vérifiés (09/12/2026 ~21h35)
 
-Les 7 voix du catalogue (Skye, Sebastien, Axel, Harper, Quinn, Justus,
-Solara) ont chacune un embedding de 1 024 octets (`voices/<id>.f32`),
+Le catalogue contient 13 voix : les 7 voix d'origine (Skye, Sebastien,
+Axel, Harper, Quinn, Justus, Solara) et 6 variantes dérivées (Malo, Noé,
+Tristan, Lina, Maëlle, Zoé). Chaque voix a un embedding de 1 024 octets (`voices/<id>.f32`),
 SHA-256 listés dans `catalog/voices.json`.
 
 **Source confirmée : l'APK Voracle v1.0.1 publiée.** L'APK

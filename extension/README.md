@@ -1,8 +1,8 @@
 # VoiceMaude — Extensions navigateur
 
 Microphone virtuel de navigateur : ta voix réelle est convertie localement
-(par WASM, modèles MeanVC2 + vocodeur Vocos) en l'une des 7 voix VoiceMaude
-— **Skye, Sébastien, Axel, Harper, Quinn, Justus, Solara** — avant d'être
+(par WASM, modèles MeanVC2 + vocodeur Vocos) en l'une des 13 voix VoiceMaude
+(Skye, Sébastien, Axel, Harper, Quinn, Justus, Solara + 6 variantes) avant d'être
 envoyée au site (appel vocal, visioconférence, jeu…).
 
 Trois paquets, même cœur :
