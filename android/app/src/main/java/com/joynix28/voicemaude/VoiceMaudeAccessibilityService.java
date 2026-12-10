@@ -160,7 +160,18 @@ public final class VoiceMaudeAccessibilityService extends AccessibilityService {
                     Log.i(TAG, "Microphone started (VoiceMaude on)");
                 }
                 int n = mic.read(samples, 0, samples.length, AudioRecord.READ_BLOCKING);
-                if (n <= 0) { Log.e(TAG, "read=" + n); break; }
+                if (n <= 0) {
+                    // Une erreur de lecture (route Bluetooth qui bascule,
+                    // casque débranché…) ne doit pas tuer la capture pour
+                    // toute la session : on rouvre proprement.
+                    Log.e(TAG, "AudioRecord read=" + n + ", reopening capture");
+                    try { mic.stop(); } catch (Exception ignored) {}
+                    mic.release();
+                    mic = null;
+                    selectedDevice = Integer.MIN_VALUE;
+                    Thread.sleep(100);
+                    continue;
+                }
                 if (n == samples.length) {
                     short[] copy = Arrays.copyOf(samples, n);
                     if (!pcmQueue.offer(copy)) { pcmQueue.poll(); pcmQueue.offer(copy); }
