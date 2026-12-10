@@ -300,6 +300,52 @@
         "asset": "models_int8/vocos.onnx",
         "sample_rate": 16000
       }
+    },
+    {
+      "id": "siwis",
+      "name": "Siwis",
+      "engine": "meanvc2",
+      "gender": "female",
+      "source": {
+        "kind": "piper_tts",
+        "model": "fr_FR-siwis-medium",
+        "license": "MIT",
+        "url": "https://huggingface.co/rhasspy/piper-voices"
+      },
+      "description": "Voix française féminine générée depuis Piper fr_FR-siwis-medium (MIT), embedding extrait par l’encodeur MeanVC2.",
+      "embedding": {
+        "asset": "voices/siwis.f32",
+        "size": 1024,
+        "sha256": "2fdd0c463fc96eaf843834f791e0c8e1cb30800df4299290bacab25e90608683"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
+    },
+    {
+      "id": "tom",
+      "name": "Tom",
+      "engine": "meanvc2",
+      "gender": "male",
+      "source": {
+        "kind": "piper_tts",
+        "model": "fr_FR-tom-medium",
+        "license": "MIT",
+        "url": "https://huggingface.co/rhasspy/piper-voices"
+      },
+      "description": "Voix française masculine générée depuis Piper fr_FR-tom-medium (MIT), embedding extrait par l’encodeur MeanVC2.",
+      "embedding": {
+        "asset": "voices/tom.f32",
+        "size": 1024,
+        "sha256": "d1a26acb18d4de38c07eb166679d4e00db6a7066fecd5c8a2cbc9410331b02a7"
+      },
+      "vocoder": {
+        "type": "vocos",
+        "asset": "models_int8/vocos.onnx",
+        "sample_rate": 16000
+      }
     }
   ]
 }
