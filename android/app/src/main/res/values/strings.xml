@@ -63,6 +63,7 @@
     <!-- Voix -->
     <string name="voices_title">Voix</string>
     <string name="voices_subtitle">Choisis la voix que tu veux entendre</string>
+    <string name="voices_source_note">Le moteur est celui de Voracle. Les 7 voix d’origine sont conservées telles quelles; Siwis, Jessica, Tom et Pierre sont des voix Piper ajoutées.</string>
     <string name="voices_applied_next_start">Voix appliquée au prochain démarrage du micro</string>
     <string name="voices_note">La voix se charge au prochain démarrage du micro.</string>
     <string name="voice_current">Actuelle</string>
@@ -92,7 +93,7 @@
     <string name="settings_open_overlay">Autoriser l’affichage par-dessus</string>
     <string name="settings_about">À propos</string>
     <string name="settings_about_github">Voir le code sur GitHub</string>
-    <string name="settings_about_body">VoiceMaude 1.0.11\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
+    <string name="settings_about_body">VoiceMaude 1.0.12\nConversion vocale locale, sans envoi sur Internet.\nBasé sur Voracle de fox3000foxy. Licence libre.</string>
 
     <!-- Guide / onboarding -->
     <string name="guide_title">Guide d’installation</string>

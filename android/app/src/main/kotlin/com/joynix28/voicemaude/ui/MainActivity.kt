@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         // Reprend MainActivity.java : (ré)affiche la notification de contrôle.
+        settings.reload()
         engine.showVirtualControls(this)
     }
 

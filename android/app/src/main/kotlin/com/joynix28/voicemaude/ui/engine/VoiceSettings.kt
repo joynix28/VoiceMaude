@@ -123,6 +123,9 @@ class VoiceSettings(context: Context) {
         _snapshot.value = readSnapshot()
     }
 
+    /** Relit les préférences (bouton flottant retiré par appui long, etc.). */
+    fun reload() = refresh()
+
     /** Reprend MainActivity.java onCreate : la conversion vocale est activée. */
     fun ensureVoiceEnabled() {
         if (!prefs.getBoolean(KEY_VOICE_ENABLED, true)) {

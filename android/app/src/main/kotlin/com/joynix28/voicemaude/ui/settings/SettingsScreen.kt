@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +63,10 @@ fun SettingsScreen(
     val context = LocalContext.current
     val settingsSnapshot by settings.snapshot.collectAsStateWithLifecycle()
     val profile by profileStore.currentProfile.collectAsStateWithLifecycle()
+
+    // Le bouton flottant peut être retiré par appui long, hors de cet écran :
+    // on relit les préférences à l'ouverture des Réglages.
+    LaunchedEffect(Unit) { settings.reload() }
 
     Column(
         modifier = Modifier
@@ -169,7 +174,11 @@ fun SettingsScreen(
         SettingSwitch(
             label = stringResource(R.string.settings_floating_button),
             checked = settingsSnapshot.floatingButton,
-            onCheckedChange = { engine.setFloatingButton(context, it) },
+            onCheckedChange = { enabled ->
+                if (engine.setFloatingButton(context, enabled)) {
+                    settings.setFloatingButton(enabled)
+                }
+            },
             description = stringResource(R.string.settings_floating_button_desc),
         )
         Spacer(Modifier.height(8.dp))

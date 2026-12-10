@@ -21,6 +21,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -30,7 +31,8 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.Toast;
 
 public final class FloatingButtonService extends Service {
     private static final String TAG = "VoiceMaudeFloat";
@@ -132,13 +134,21 @@ public final class FloatingButtonService extends Service {
         startForeground(NotificationHelper.NOTICE,
                 buildForegroundNotification());
         windows = getSystemService(WindowManager.class);
-        Button button = new Button(this);
-        button.setText("VOIX OFF");
+        ImageView button = new ImageView(this);
+        button.setImageResource(R.drawable.voicemaude_float_mic_off);
+        button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        button.setPadding(dp(14), dp(14), dp(14), dp(14));
+        button.setBackground(circle(Color.parseColor("#FFFDF3EA"), Color.parseColor("#FF8C4A2F")));
+        button.setContentDescription("VoiceMaude, activer ou couper le micro virtuel");
         button.setOnClickListener(v -> toggleRoute());
+        button.setOnLongClickListener(v -> {
+            disableFloatingButton();
+            return true;
+        });
         buttonView = button;
+        int size = dp(56);
         buttonParams = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                size, size,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
@@ -169,8 +179,15 @@ public final class FloatingButtonService extends Service {
                         return true;
                     }
                     case MotionEvent.ACTION_UP:
-                        // Toucher sans déplacer = clic (géré par OnClickListener).
-                        return moved;
+                        // Toucher sans déplacer = clic. Appui long = retirer
+                        // complètement le bouton flottant.
+                        if (moved) return true;
+                        if (event.getEventTime() - event.getDownTime() >= 600) {
+                            disableFloatingButton();
+                        } else {
+                            v.performClick();
+                        }
+                        return true;
                     default:
                         return false;
                 }
@@ -217,15 +234,44 @@ public final class FloatingButtonService extends Service {
     }
 
     private void refreshButton() {
-        if (!(buttonView instanceof Button)) return;
-        Button button = (Button) buttonView;
-        if (VirtualMicControls.active()) {
-            button.setText("VOIX ON");
-        } else if (VirtualMicControls.prepared() || VirtualMicControls.arming()) {
-            button.setText("VOIX PRÊTE");
+        if (!(buttonView instanceof ImageView)) return;
+        ImageView button = (ImageView) buttonView;
+        boolean active = VirtualMicControls.active();
+        boolean busy = VirtualMicControls.prepared() || VirtualMicControls.arming();
+        button.setImageResource(active
+                ? R.drawable.voicemaude_float_mic_on
+                : R.drawable.voicemaude_float_mic_off);
+        if (active) {
+            button.setBackground(circle(Color.parseColor("#FF8C4A2F"),
+                    Color.parseColor("#FFFFDBCB")));
+        } else if (busy) {
+            button.setBackground(circle(Color.parseColor("#FF5C6134"),
+                    Color.parseColor("#FFE2E7A5")));
         } else {
-            button.setText("VOIX OFF");
+            button.setBackground(circle(Color.parseColor("#FFFDF3EA"),
+                    Color.parseColor("#FF8C4A2F")));
         }
+        button.setAlpha(active ? 1f : 0.96f);
+    }
+
+    /** Appui long : enlève le bouton et désactive le réglage. */
+    private void disableFloatingButton() {
+        getSharedPreferences(ConversionService.PREFERENCES, MODE_PRIVATE)
+                .edit().putBoolean("floatingButton", false).apply();
+        Toast.makeText(this, "Bouton flottant désactivé", Toast.LENGTH_SHORT).show();
+        stopSelf();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private GradientDrawable circle(int fill, int stroke) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.OVAL);
+        shape.setColor(fill);
+        shape.setStroke(dp(2), stroke);
+        return shape;
     }
 
     @Override

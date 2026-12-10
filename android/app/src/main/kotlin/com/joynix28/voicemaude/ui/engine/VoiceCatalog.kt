@@ -86,11 +86,17 @@ interface VoiceCatalogProvider {
 }
 
 /** Traduit un profil du package voice en entrée listable par l'UI. */
+private val PIPER_VOICE_IDS = setOf("siwis", "jessica", "tom", "pierre")
+
 private fun RealVoiceProfile.toVoiceEntry(): VoiceEntry = VoiceEntry(
     id = id,
     displayName = displayName,
     isCustom = kind == VoiceKind.CUSTOM_TRANSFORM,
-    sourceLabel = honestLabel(),
+    sourceLabel = when {
+        kind == VoiceKind.CUSTOM_TRANSFORM -> honestLabel()
+        id in PIPER_VOICE_IDS -> "Voix Piper (MIT)"
+        else -> "Voix Voracle d'origine"
+    },
     engineVoiceId = engineVoiceId(),
 )
 
