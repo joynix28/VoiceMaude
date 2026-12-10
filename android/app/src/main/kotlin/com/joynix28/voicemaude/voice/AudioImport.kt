@@ -399,7 +399,7 @@ object AudioImport {
             for (channel in 0 until channels) {
                 val value = when {
                     format == 3 && bits == 32 ->
-                        Float.intBitsToFloat(buffer.getInt(cursor))
+                        Float.fromBits(buffer.getInt(cursor))
                     bits == 8 -> ((buffer.get(cursor).toInt() and 0xff) - 128) / 128f
                     bits == 16 -> buffer.getShort(cursor) / 32768f
                     bits == 24 -> {
