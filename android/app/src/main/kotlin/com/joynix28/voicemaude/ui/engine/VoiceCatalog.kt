@@ -32,6 +32,9 @@ import com.joynix28.voicemaude.voice.AdvancedVoiceSettings
 import com.joynix28.voicemaude.voice.AudioImport
 import com.joynix28.voicemaude.voice.CustomVoiceStore
 import com.joynix28.voicemaude.voice.ImportResult as VoiceImportResult
+// Beatrice 20k (agent intégration Android) : les 15 voix FR multispeaker
+// sont listées à côté des voix MeanVC2 (ids "b20_*", voir engine/BeatriceVoices).
+import com.joynix28.voicemaude.engine.BeatriceVoices
 import com.joynix28.voicemaude.voice.VoiceCatalog as RealVoiceCatalog
 import com.joynix28.voicemaude.voice.VoiceKind
 import com.joynix28.voicemaude.voice.VoiceProfile as RealVoiceProfile
@@ -107,8 +110,16 @@ private fun RealVoiceProfile.toVoiceEntry(): VoiceEntry = VoiceEntry(
 object VoiceCatalogAdapter : VoiceCatalogProvider {
 
     override fun listVoices(context: Context): List<VoiceEntry> =
-        RealVoiceCatalog.allProfiles(context, CustomVoiceStore(context))
-            .map { it.toVoiceEntry() }
+        BeatriceVoices.IDS.map { id ->
+            // Voix Beatrice 20k : engineVoiceId == id ("b20_*"), routé vers
+            // le backend rc.0 par ConversionService (pas par PublicAssets).
+            VoiceEntry(
+                id = id,
+                displayName = BeatriceVoices.displayName(id),
+                sourceLabel = BeatriceVoices.BACKEND_LABEL,
+                engineVoiceId = id,
+            )
+        }
 
     override suspend fun importAudio(
         context: Context,

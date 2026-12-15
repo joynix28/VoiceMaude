@@ -47,12 +47,13 @@ class MainActivity : ComponentActivity() {
         settings.ensureVoiceEnabled()
         // Les six anciennes variantes interpolées sont masquées. Si l'une
         // était sélectionnée avant la mise à jour, on retombe sur Skye.
-        val legacyInterpolated = setOf("malo", "noe", "tristan", "lina", "maelle", "zoe")
-        if (settings.snapshot.value.voiceId in legacyInterpolated ||
-            settings.snapshot.value.profileId in legacyInterpolated
-        ) {
-            settings.setVoiceId("skye")
-            settings.setProfileId("skye")
+        val ids = com.joynix28.voicemaude.engine.BeatriceVoices.IDS
+        val current = settings.snapshot.value.voiceId
+        if (current !in ids || settings.snapshot.value.profileId !in ids) {
+            val migrated = if (current in ids) current else "b20_$current"
+            val selected = if (migrated in ids) migrated else "b20_skye"
+            settings.setVoiceId(selected)
+            settings.setProfileId(selected)
         }
         engine.preload(applicationContext)
         keepSplash = false

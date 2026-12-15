@@ -71,7 +71,7 @@ class VoiceSettings(context: Context) {
         const val KEY_SELECTED_PROFILE_ID = "selectedProfileId"
 
         // Défauts amont (MainActivity.java / ConversionService.java).
-        const val DEFAULT_VOICE_ID = "skye"
+        const val DEFAULT_VOICE_ID = "b20_skye"
         const val DEFAULT_PITCH = 0
         const val DEFAULT_INPUT_GAIN = 100
         const val DEFAULT_VOLUME = 80
