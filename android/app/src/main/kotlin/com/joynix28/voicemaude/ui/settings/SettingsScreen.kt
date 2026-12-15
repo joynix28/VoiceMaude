@@ -9,11 +9,14 @@ package com.joynix28.voicemaude.ui.settings
 
 import android.os.Build
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -26,6 +29,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
@@ -35,14 +39,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joynix28.voicemaude.R
+import com.joynix28.voicemaude.ui.components.ApplyBadge
 import com.joynix28.voicemaude.ui.components.ApplyMode
 import com.joynix28.voicemaude.ui.components.SectionTitle
 import com.joynix28.voicemaude.ui.components.SettingSlider
@@ -169,6 +176,40 @@ fun SettingsScreen(
             description = stringResource(R.string.settings_virtual_notice_desc),
         )
 
+        // ─── Micro physique ──────────────────────────────────────────────
+        // Défaut Standard = comportement historique, aucun changement pour
+        // qui ne touche à rien. Les autres modes ont un repli automatique.
+        SectionTitle(stringResource(R.string.settings_mic))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.settings_mic_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(8.dp))
+            ApplyBadge(ApplyMode.NEXT_START)
+        }
+        Spacer(Modifier.height(8.dp))
+        MicModeOption(
+            title = stringResource(R.string.settings_mic_standard),
+            description = stringResource(R.string.settings_mic_standard_desc),
+            selected = settingsSnapshot.micMode == VoiceSettings.MIC_MODE_STANDARD,
+            onClick = { settings.setMicMode(VoiceSettings.MIC_MODE_STANDARD) },
+        )
+        MicModeOption(
+            title = stringResource(R.string.settings_mic_recorder),
+            description = stringResource(R.string.settings_mic_recorder_desc),
+            selected = settingsSnapshot.micMode == VoiceSettings.MIC_MODE_RECORDER,
+            onClick = { settings.setMicMode(VoiceSettings.MIC_MODE_RECORDER) },
+        )
+        MicModeOption(
+            title = stringResource(R.string.settings_mic_raw),
+            description = stringResource(R.string.settings_mic_raw_desc),
+            selected = settingsSnapshot.micMode == VoiceSettings.MIC_MODE_RAW,
+            onClick = { settings.setMicMode(VoiceSettings.MIC_MODE_RAW) },
+        )
+
         // ─── Interface ───────────────────────────────────────────────────
         SectionTitle(stringResource(R.string.settings_interface))
         SettingSwitch(
@@ -236,5 +277,36 @@ fun SettingsScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun MicModeOption(
+    title: String,
+    description: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Spacer(Modifier.width(8.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

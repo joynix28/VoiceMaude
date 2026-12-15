@@ -117,6 +117,17 @@ d'accessibilité** VoiceMaude :
 Shizuku n'est pas nécessaire pour l'écoute locale (monitoring avec
 écouteurs).
 
+### Nouveauté 1.1.1 : choix du micro
+
+Dans **Réglages → Micro**, tu peux choisir comment VoiceMaude capte ta
+voix : **Standard** (par défaut, comportement inchangé et recommandé sur
+la plupart des téléphones), **Comme l'enregistreur**, ou **Brut, sans
+antibruit** pour les téléphones — notamment certains Xiaomi — où
+l'antibruit système dégrade la voix. Le volume peut être plus faible en
+mode Brut. Si un mode n'est pas supporté ou échoue au démarrage, VoiceMaude
+revient automatiquement à une source compatible. Le changement s'applique
+au prochain démarrage de la capture.
+
 ## Xiaomi : « Paramètres restreints »
 
 Sur Xiaomi (MIUI / HyperOS), une application installée hors Play Store

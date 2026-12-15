@@ -36,6 +36,8 @@ data class SettingsSnapshot(
     val floatingButton: Boolean,
     val autoRestart: Boolean,
     val inputDeviceId: Int,
+    /** Mode micro physique : "standard" (défaut), "recorder" ou "raw". */
+    val micMode: String,
     val onboardingDone: Boolean,
 )
 
@@ -65,6 +67,12 @@ class VoiceSettings(context: Context) {
         const val KEY_AUTO_RESTART = "autoRestart"
         const val KEY_INPUT_DEVICE_ID = "inputDeviceId"
         const val KEY_VOICE_ENABLED = "voice"
+        // Nouvelle clé 1.1.1, lue par ConversionService et le service
+        // d'accessibilité à chaque ouverture de capture.
+        const val KEY_MIC_MODE = "micMode"
+        const val MIC_MODE_STANDARD = "standard"
+        const val MIC_MODE_RECORDER = "recorder"
+        const val MIC_MODE_RAW = "raw"
 
         // Clé UI uniquement.
         const val KEY_ONBOARDING_DONE = "onboardingDone"
@@ -83,6 +91,7 @@ class VoiceSettings(context: Context) {
         const val DEFAULT_BUFFER_MS = 350
         const val DEFAULT_OUTPUT_RATE_HZ = 48000
         const val DEFAULT_INPUT_DEVICE_ID = -1
+        const val DEFAULT_MIC_MODE = MIC_MODE_STANDARD
         const val DEFAULT_FLOATING_BUTTON = false
         const val DEFAULT_AUTO_RESTART = true
     }
@@ -116,8 +125,14 @@ class VoiceSettings(context: Context) {
         floatingButton = prefs.getBoolean(KEY_FLOATING_BUTTON, DEFAULT_FLOATING_BUTTON),
         autoRestart = prefs.getBoolean(KEY_AUTO_RESTART, DEFAULT_AUTO_RESTART),
         inputDeviceId = prefs.getInt(KEY_INPUT_DEVICE_ID, DEFAULT_INPUT_DEVICE_ID),
+        micMode = normalizeMicMode(prefs.getString(KEY_MIC_MODE, DEFAULT_MIC_MODE)),
         onboardingDone = prefs.getBoolean(KEY_ONBOARDING_DONE, false),
     )
+
+    private fun normalizeMicMode(value: String?): String = when (value) {
+        MIC_MODE_RECORDER, MIC_MODE_RAW -> value
+        else -> MIC_MODE_STANDARD
+    }
 
     private fun refresh() {
         _snapshot.value = readSnapshot()
@@ -153,6 +168,9 @@ class VoiceSettings(context: Context) {
     fun setFloatingButton(enabled: Boolean) = apply { prefs.edit().putBoolean(KEY_FLOATING_BUTTON, enabled).apply(); refresh() }
     fun setAutoRestart(enabled: Boolean) = apply { prefs.edit().putBoolean(KEY_AUTO_RESTART, enabled).apply(); refresh() }
     fun setInputDeviceId(id: Int) = apply { prefs.edit().putInt(KEY_INPUT_DEVICE_ID, id).apply(); refresh() }
+    fun setMicMode(mode: String) = apply {
+        prefs.edit().putString(KEY_MIC_MODE, normalizeMicMode(mode)).apply(); refresh()
+    }
     fun setOnboardingDone(done: Boolean) = apply { prefs.edit().putBoolean(KEY_ONBOARDING_DONE, done).apply(); refresh() }
 
     /** Lecture directe (sans flow) pour l'adaptateur moteur. */

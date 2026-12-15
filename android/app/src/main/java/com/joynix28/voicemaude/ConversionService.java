@@ -12,7 +12,6 @@ import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.AudioTrack;
-import android.media.MediaRecorder;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -264,6 +263,7 @@ public final class ConversionService extends Service {
 
     private void stream() {
         AudioRecord mic = null;
+        MicMode.Capture micCapture = null;
         DataInputStream privilegedMic = null;
         AudioTrack speaker = null;
         long engine = 0;
@@ -288,37 +288,40 @@ public final class ConversionService extends Service {
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
             if (micBuffer <= 0) throw new IOException("Unsupported microphone format");
 
-            AudioRecord.Builder recorder = new AudioRecord.Builder()
-                    .setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
-                    .setAudioFormat(new AudioFormat.Builder().setSampleRate(RATE)
-                            .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-                    .setBufferSizeInBytes(Math.max(micBuffer, BLOCK * Short.BYTES * 8));
             if (virtual) {
                 if (!VoiceMaudeAccessibilityService.available())
                     throw new IOException("Enable Voracle accessibility service first");
             } else {
-                mic = recorder.build();
-                int deviceId = settings.getInt("inputDeviceId", -1);
-                if (deviceId != -1) {
-                    android.media.AudioManager audio = getSystemService(android.media.AudioManager.class);
-                    for (android.media.AudioDeviceInfo device : audio.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)) {
-                        if (device.getId() == deviceId) {
-                            mic.setPreferredDevice(device);
-                            boolean bluetooth = device.getType() == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO
-                                    || device.getType() == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET;
-                            try {
-                                if (bluetooth) {
-                                    audio.startBluetoothSco();
-                                    audio.setBluetoothScoOn(true);
-                                } else if (audio.isBluetoothScoOn()) {
-                                    audio.stopBluetoothSco();
-                                    audio.setBluetoothScoOn(false);
+                // Réglage lu à chaque ouverture : Standard (défaut) garde
+                // exactement l'ancienne source VOICE_RECOGNITION.
+                micCapture = MicMode.open(this, settings, "Voracle", RATE,
+                        Math.max(micBuffer, BLOCK * Short.BYTES * 8), null,
+                        record -> {
+                            int deviceId = settings.getInt("inputDeviceId", -1);
+                            if (deviceId == -1) return;
+                            android.media.AudioManager audio =
+                                    getSystemService(android.media.AudioManager.class);
+                            for (android.media.AudioDeviceInfo device :
+                                    audio.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)) {
+                                if (device.getId() == deviceId) {
+                                    record.setPreferredDevice(device);
+                                    boolean bluetooth = device.getType()
+                                            == android.media.AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                                            || device.getType()
+                                            == android.media.AudioDeviceInfo.TYPE_BLE_HEADSET;
+                                    try {
+                                        if (bluetooth) {
+                                            audio.startBluetoothSco();
+                                            audio.setBluetoothScoOn(true);
+                                        } else if (audio.isBluetoothScoOn()) {
+                                            audio.stopBluetoothSco();
+                                            audio.setBluetoothScoOn(false);
+                                        }
+                                    } catch (RuntimeException ignored) {}
                                 }
-                            } catch (RuntimeException ignored) {}
-                        }
-                    }
-                }
+                            }
+                        });
+                mic = micCapture.record();
             }
             speaker = createPlaybackTrack(outputRate, settings.getInt("buffer", 350));
             if ((mic != null && mic.getState() != AudioRecord.STATE_INITIALIZED) ||
@@ -327,7 +330,10 @@ public final class ConversionService extends Service {
 
             long started = System.nanoTime();
             Log.i("Voracle", "Playback configured at " + speaker.getSampleRate() + " Hz");
-            if (mic != null) mic.startRecording();
+            if (micCapture != null) {
+                micCapture.start();
+                mic = micCapture.record();
+            }
             if (mic != null && mic.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING)
                 throw new IOException("Microphone did not start");
             long inferenceNanos = 0;
@@ -480,7 +486,8 @@ public final class ConversionService extends Service {
             Log.w("Voracle", "Conversion stopped: " + result);
         } finally {
             if (routeProbe != null) routeProbe.close();
-            if (mic != null) mic.release();
+            if (micCapture != null) micCapture.close();
+            else if (mic != null) mic.release();
             if (privilegedMic != null) try { privilegedMic.close(); } catch (IOException ignored) {}
             if (speaker != null) speaker.release();
             if (engine != 0) releaseEngine(engine, engineRate);

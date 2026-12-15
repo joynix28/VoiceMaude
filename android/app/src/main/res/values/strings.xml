@@ -81,6 +81,14 @@
     <string name="settings_monitor_desc">Entends ta voix convertie dans le haut-parleur. Mets un casque pour éviter le larsen.</string>
     <string name="settings_virtual_notice">Notification de contrôle du micro virtuel</string>
     <string name="settings_virtual_notice_desc">Garde les boutons du micro virtuel dans les notifications.</string>
+    <string name="settings_mic">Micro</string>
+    <string name="settings_mic_desc">Choisis comment VoiceMaude capte ta voix. Le changement s’applique au prochain démarrage de la capture.</string>
+    <string name="settings_mic_standard">Standard (recommandé)</string>
+    <string name="settings_mic_standard_desc">Comportement actuel, inchangé. À garder sur la plupart des téléphones.</string>
+    <string name="settings_mic_recorder">Comme l’enregistreur</string>
+    <string name="settings_mic_recorder_desc">Capture comme l’application d’enregistrement, sans antibruit, annulation d’écho ni gain automatique ajoutés par Android. Repli automatique en Standard si ça échoue.</string>
+    <string name="settings_mic_raw">Brut, sans antibruit</string>
+    <string name="settings_mic_raw_desc">Pour les téléphones, notamment certains Xiaomi, où l’antibruit système dégrade la voix. Volume possiblement plus faible. Repli automatique si le mode brut n’est pas supporté.</string>
     <string name="settings_system">Système</string>
     <string name="settings_interface">Interface</string>
     <string name="settings_floating_button">Bouton flottant</string>
