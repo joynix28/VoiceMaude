@@ -22,8 +22,6 @@ import android.util.Log;
 
 import java.io.DataInputStream;
 import android.os.ParcelFileDescriptor;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 
 public final class ConversionService extends Service {
@@ -61,106 +59,8 @@ public final class ConversionService extends Service {
     }
     static volatile String status = "Prêt";
 
-    private static native long open(String models, float[] target, int outputRate);
-    private static native float[] convert(long engine, float[] input, int steps, boolean voice,
-            boolean pre, boolean post, float preStrength, float postStrength, float pitch);
-    private static native void close(long engine);
-    private static native void setOutputRate(long engine, int rate);
-
-    // One engine per process. Preloading never opens AudioRecord or activates routing.
-    private static final Object engineLock = new Object();
-    private static long cachedEngine;
-    private static int cachedRate;
-    private static String cachedVoice, activeVoice;
-    private static boolean engineInUse;
-    private static boolean engineLoading;
-    static volatile String engineStatus = "Chargement de VoxCore…";
-
-    static void preload(android.content.Context context) {
-        synchronized (engineLock) {
-            if (cachedEngine != 0 || engineLoading || engineInUse) return;
-            engineLoading = true;
-        }
-        new Thread(() -> {
-            long loaded = 0;
-            int rate = context.getSharedPreferences(PREFERENCES, MODE_PRIVATE)
-                    .getInt("outputRateHz", context.getSharedPreferences(PREFERENCES, MODE_PRIVATE)
-                            .getInt("outputRateKhz", 48) * 1000);
-            try {
-                String voice = context.getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString("selectedVoiceId", "skye");
-                PublicAssets.prepare(context, voice);
-                float[] target = readTargetFile(context.getFilesDir(), voice);
-                System.loadLibrary("voracle_jni");
-                loaded = open(new File(context.getFilesDir(), "models_int8").getAbsolutePath(), target, rate);
-                if (loaded == 0) throw new IOException("VoxCore initialization returned null");
-                synchronized (engineLock) {
-                    if (cachedEngine == 0 && !engineInUse) {
-                        cachedEngine = loaded;
-                        cachedRate = rate;
-                        cachedVoice = voice;
-                        loaded = 0;
-                    }
-                }
-                engineStatus = "Moteur prêt, micro désactivé";
-            } catch (Exception | LinkageError error) {
-                engineStatus = "Moteur : " + error.getClass().getSimpleName();
-                Log.w("Voracle", "Background model preload failed", error);
-            } finally {
-                if (loaded != 0) close(loaded);
-                synchronized (engineLock) {
-                    engineLoading = false;
-                    engineLock.notifyAll();
-                }
-            }
-        }, "voracle-preload").start();
-    }
-
-    private static long acquireEngine(android.content.Context context, int rate) throws IOException {
-        File files = context.getFilesDir();
-        String voice = context.getSharedPreferences(PREFERENCES, MODE_PRIVATE).getString("selectedVoiceId", "skye");
-        long previous = 0;
-        synchronized (engineLock) {
-            while (engineLoading || engineInUse) {
-                try { engineLock.wait(); }
-                catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
-                    throw new IOException("Interrupted while waiting for VoxCore", interrupted);
-                }
-            }
-            engineInUse = true;
-            activeVoice = voice;
-            if (cachedEngine != 0 && cachedRate == rate && voice.equals(cachedVoice)) {
-                long engine = cachedEngine;
-                cachedEngine = 0;
-                return engine;
-            }
-            previous = cachedEngine;
-            cachedEngine = 0;
-        }
-        try {
-            if (previous != 0) close(previous);
-            System.loadLibrary("voracle_jni");
-            PublicAssets.prepare(context, voice);
-            return open(new File(files, "models_int8").getAbsolutePath(), readTargetFile(files, voice), rate);
-        } catch (IOException | RuntimeException | LinkageError error) {
-            synchronized (engineLock) { engineInUse = false; engineLock.notifyAll(); }
-            throw error;
-        }
-    }
-
-    private static void releaseEngine(long engine, int rate) {
-        synchronized (engineLock) {
-            if (engine != 0) {
-                if (cachedEngine != 0) close(cachedEngine);
-                cachedEngine = engine;
-                cachedRate = rate;
-                cachedVoice = activeVoice;
-            }
-            engineInUse = false;
-            engineLock.notifyAll();
-        }
-    }
-
+    static volatile String engineStatus = "Moteur prêt, micro désactivé";
+    static void preload(android.content.Context context) { }
 
     @Override public IBinder onBind(Intent intent) {
         return null;
@@ -226,19 +126,6 @@ public final class ConversionService extends Service {
         super.onDestroy();
     }
 
-    private static float[] readTargetFile(File files, String voice) throws IOException {
-        float[] target = new float[256];
-        try (DataInputStream input = new DataInputStream(
-                new FileInputStream(new File(files, "voices/"+voice+".f32")))) {
-            for (int i = 0; i < target.length; i++) {
-                target[i] = Float.intBitsToFloat(Integer.reverseBytes(input.readInt()));
-                if (!Float.isFinite(target[i])) throw new IOException("Invalid VoxCore embedding");
-            }
-            if (input.read() != -1) throw new IOException("Invalid VoxCore embedding size");
-        }
-        return target;
-    }
-
     private AudioTrack createPlaybackTrack(int rate, int bufferMs) throws IOException {
         int minimum = AudioTrack.getMinBufferSize(rate,
                 AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT);
@@ -266,8 +153,8 @@ public final class ConversionService extends Service {
         AudioRecord mic = null;
         DataInputStream privilegedMic = null;
         AudioTrack speaker = null;
-        long engine = 0;
-        int engineRate = 48000;
+        com.joynix28.voicemaude.engine.BeatriceAdapter beatrice = null;
+        String beatriceVoice = null;
         RouteProbeOutput routeProbe = null;
         AudioEq equalizer = new AudioEq(RATE);
         String result = "Stopped";
@@ -279,9 +166,10 @@ public final class ConversionService extends Service {
             boolean virtual = VirtualMicControls.active();
             int outputRate = settings.getInt("outputRateHz", settings.getInt("outputRateKhz", 48) * 1000);
             if (BuildConfig.DEBUG) routeProbe = RouteProbeOutput.open(getFilesDir(), outputRate);
-            engineRate = outputRate;
-            engine = acquireEngine(this, outputRate);
-            if (engine == 0) throw new IOException("VoxCore initialization failed");
+            String selectedVoice = settings.getString("selectedVoiceId", "b20_skye");
+            beatriceVoice = selectedVoice.startsWith("b20_") ? selectedVoice.substring(4) : "skye";
+            beatrice = new com.joynix28.voicemaude.engine.BeatriceAdapter(this, settings, outputRate);
+            beatrice.setSpeaker(beatriceVoice);
             if (!running) return;
 
             int micBuffer = AudioRecord.getMinBufferSize(RATE,
@@ -351,7 +239,7 @@ public final class ConversionService extends Service {
                         AudioTrack replacement = createPlaybackTrack(requestedRate,
                                 settings.getInt("buffer", 350));
                         try {
-                            setOutputRate(engine, requestedRate);
+                            beatrice.setRate(requestedRate);
                         } catch (Exception | LinkageError failure) {
                             replacement.release();
                             throw failure;
@@ -361,7 +249,6 @@ public final class ConversionService extends Service {
                         speaker.release();
                         speaker = replacement;
                         outputRate = requestedRate;
-                        engineRate = requestedRate;
                         volume = -1;
                         firstOutput = true;
                         if (routeProbe != null) { routeProbe.close(); routeProbe = null; }
@@ -417,10 +304,7 @@ public final class ConversionService extends Service {
                     speaker.setVolume(volume / 100f);
                     Log.i("Voracle", "Monitor gain " + volume + "%");
                 }
-                float[] output = convert(engine, block, settings.getInt("steps", 2),
-                        virtual || settings.getBoolean("voice", true), settings.getBoolean("pre", false),
-                        settings.getBoolean("post", true), settings.getInt("preStrength", 100) / 100f,
-                        settings.getInt("postStrength", 70) / 100f, pitch);
+                float[] output = beatrice.push(block, beatriceVoice, pitch);
                 // Égaliseur deux bandes sur le PCM converti (graves/aigus).
                 equalizer.setGains(settings.getInt("bass", 0),
                         settings.getInt("treble", 0));
@@ -483,7 +367,7 @@ public final class ConversionService extends Service {
             if (mic != null) mic.release();
             if (privilegedMic != null) try { privilegedMic.close(); } catch (IOException ignored) {}
             if (speaker != null) speaker.release();
-            if (engine != 0) releaseEngine(engine, engineRate);
+            if (beatrice != null) beatrice.close();
             if (wakeLock.isHeld()) wakeLock.release();
             String message = result;
             main.post(() -> {

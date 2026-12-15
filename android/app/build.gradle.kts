@@ -35,10 +35,7 @@ android {
         externalNativeBuild {
             cmake {
                 arguments(
-                    "-DORT_ANDROID_ROOT=${providers.gradleProperty("ortAndroidRoot").getOrElse("")}",
-                    "-DPOCKETFFT_ROOT=${providers.gradleProperty("pocketfftRoot").getOrElse("")}",
                     "-DRNNOISE_ROOT=${providers.gradleProperty("rnnoiseRoot").getOrElse("")}",
-                    "-DRUBBERBAND_ROOT=${providers.gradleProperty("rubberbandRoot").getOrElse("")}",
                     "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
                 )
             }
@@ -121,6 +118,11 @@ dependencies {
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    // ONNX Runtime (Beatrice 20k rc.0 backend) : API jar + .so ARM64
+    // versionnés dans le dépôt (1.26.0, Maven Central). Les .so vont dans
+    // src/main/jniLibs (packaging standard AGP).
+    implementation(files("libs/onnxruntime-api.jar"))
 
     // Shizuku — liaison privilégiée du micro virtuel (amont, version conservée).
     implementation("dev.rikka.shizuku:api:13.1.5")
