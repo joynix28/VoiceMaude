@@ -190,12 +190,21 @@ jobs:
           EOF
 
       # ------------------------------------------------------------------
-      # Embeddings de voix — BLOQUANT tant qu'ils sont absents.
-      # Les 7 fichiers voices/*.f32 (1 024 o chacun) ne sont ni dans le
-      # dépôt cloné, ni dans la release models-v1. Sans eux, l'APK se
-      # compile mais les voix ne chargent pas. Piste à confirmer : les
-      # extraire de l'APK Voracle v1.0.1 publiée. Voir MODELS.md.
+      # Embeddings de voix : les fichiers voices/*.f32 (1 024 o chacun)
+      # ne sont ni dans le dépôt, ni dans la release models-v1, mais ils
+      # sont présents dans l'APK de la release "latest" précédente.
+      # On les en extrait, puis l'étape suivante vérifie taille + SHA-256
+      # de chacun contre catalog/voices.json avant de builder.
       # ------------------------------------------------------------------
+      - name: Extract voice embeddings from previous latest APK
+        run: |
+          curl -sfL "https://github.com/${{ github.repository }}/releases/download/latest/VoiceMaude-debug.apk" \
+            -o /tmp/voicemaude-latest.apk
+          mkdir -p android/app/src/main/assets/voices
+          cd android/app/src/main/assets && unzip -o -q /tmp/voicemaude-latest.apk "assets/voices/*.f32" \
+            && mv assets/voices/*.f32 voices/ && rmdir assets/voices assets
+          ls -l voices/
+
       - name: Check voice embeddings
         run: |
           python3 - "$GITHUB_WORKSPACE/catalog/voices.json" "$GITHUB_WORKSPACE/android/app/src/main/assets" <<'EOF'
