@@ -1,0 +1,216 @@
+# VoiceMaude 2.0 — desktop Windows / Linux / macOS (Qt 6, Beatrice 2.0)
+# Modèles : pack Flamingo officiel épinglé SHA-256, stagé avant build.
+name: Build VoiceMaude Desktop
+
+on:
+  push:
+    branches: [main]
+    tags: ['v2.*']
+    paths:
+      - 'desktop/**'
+      - 'engine/**'
+      - 'vendor/rnnoise/**'
+      - 'tools/official-flamingo-pack.py'
+      - 'tools/voice-pack-fixtures.py'
+      - '.github/workflows/desktop.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'engine/**'
+      - 'vendor/rnnoise/**'
+      - 'tools/official-flamingo-pack.py'
+      - 'tools/voice-pack-fixtures.py'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PACK_URL: https://github.com/fox3000foxy/Voracle/releases/download/models-beatrice-native-v1/Official-Flamingo-Runtime-Pack.zip
+  PACK_SHA256: a9e1f1ad0d7087c91b48b53c492871a905db9b04de6fa266b7f5bf6857c77b0f
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, simd: avx2, arch: x64}
+          - {runner: ubuntu-24.04, simd: sse2, arch: x64}
+          - {runner: ubuntu-24.04-arm, simd: neon, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y qt6-base-dev qt6-tools-dev qt6-l10n-tools libpulse-dev libsamplerate0-dev ninja-build
+      - run: git clone --depth 1 --branch cpp https://github.com/mreineck/pocketfft.git /tmp/pocketfft
+      - name: Stage built-in catalog and models
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o "$RUNNER_TEMP/Official-Flamingo-Pack.zip" "$PACK_URL"
+          echo "$PACK_SHA256  $RUNNER_TEMP/Official-Flamingo-Pack.zip" | sha256sum --check --status
+          rm -rf android/app/src/main/assets/beatrice-native
+          mkdir -p android/app/src/main/assets/beatrice-native
+          python3 tools/official-flamingo-pack.py stage \
+            --zip "$RUNNER_TEMP/Official-Flamingo-Pack.zip" \
+            --catalog-out android/app/src/main/assets/voice-catalog.json \
+            --models-dir android/app/src/main/assets/beatrice-native
+          test "$(find android/app/src/main/assets/beatrice-native -maxdepth 1 -name '*.weights' -type f | wc -l)" -eq 18
+      - run: cmake -S desktop -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVOICEMAUDE_SIMD=${{ matrix.simd }} -DPOCKETFFT_ROOT=/tmp/pocketfft -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+      - run: cmake --build build --parallel 2
+      - name: Test and package Linux
+        run: |
+          set -euo pipefail
+          mkdir -p package/models
+          cp build/voicemaude-desktop package/
+          cp -r android/app/src/main/assets/environmental package/
+          cp LICENSE NOTICE desktop/README.md package/
+          cp android/app/src/main/assets/beatrice-native/*.weights package/models/
+          build/locale-test
+          build/breath-gate-test
+          python3 tools/voice-pack-fixtures.py "$RUNNER_TEMP/voice-pack-fixtures"
+          build/voice-packs-test "$RUNNER_TEMP/voice-pack-fixtures" "$RUNNER_TEMP/voice-packs-work"
+          build/beatrice-lifecycle-test package/models 2
+          tar -czf VoiceMaude-2.0.0-Linux-${{ matrix.arch }}-${{ matrix.simd }}.tar.gz -C package .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoiceMaude-Linux-${{ matrix.arch }}-${{ matrix.simd }}
+          path: VoiceMaude-2.0.0-Linux-${{ matrix.arch }}-${{ matrix.simd }}.tar.gz
+          if-no-files-found: error
+      - name: Publish to versioned release
+        if: startsWith(github.ref, 'refs/tags/v2.')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: VoiceMaude-2.0.0-Linux-${{ matrix.arch }}-${{ matrix.simd }}.tar.gz
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-latest, simd: avx2, arch: x64, platform: x64, qt: win64_msvc2022_64}
+          - {runner: windows-latest, simd: sse2, arch: x64, platform: x64, qt: win64_msvc2022_64}
+          - {runner: windows-11-arm, simd: neon, arch: arm64, platform: ARM64, qt: win64_msvc2022_arm64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.2'
+          arch: ${{ matrix.qt }}
+          modules: qtmultimedia
+      - run: vcpkg install libsamplerate:${{ matrix.arch }}-windows zlib:${{ matrix.arch }}-windows
+      - run: git clone --depth 1 --branch cpp https://github.com/mreineck/pocketfft.git pocketfft
+      - name: Stage built-in catalog and models
+        shell: pwsh
+        run: |
+          $packPath = Join-Path $env:RUNNER_TEMP 'Official-Flamingo-Pack.zip'
+          curl.exe -fL --retry 3 $env:PACK_URL -o $packPath
+          if ((Get-FileHash $packPath -Algorithm SHA256).Hash.ToLower() -ne $env:PACK_SHA256) { throw 'Official pack checksum mismatch' }
+          Remove-Item -Recurse -Force android/app/src/main/assets/beatrice-native -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force android/app/src/main/assets/beatrice-native | Out-Null
+          python tools/official-flamingo-pack.py stage --zip $packPath --catalog-out android/app/src/main/assets/voice-catalog.json --models-dir android/app/src/main/assets/beatrice-native
+          if ((Get-ChildItem android/app/src/main/assets/beatrice-native/*.weights | Measure-Object).Count -ne 18) { throw 'Expected 18 staged model files' }
+      - run: cmake -S desktop -B build -A ${{ matrix.platform }} -DVOICEMAUDE_SIMD=${{ matrix.simd }} -DVCPKG_TARGET_TRIPLET=${{ matrix.arch }}-windows "-DPOCKETFFT_ROOT=$env:GITHUB_WORKSPACE/pocketfft" "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+      - run: cmake --build build --config Release --parallel 2
+      - name: Test and package Windows
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package/models | Out-Null
+          Copy-Item build/Release/voicemaude-desktop.exe package/
+          Copy-Item build/Release/*.dll package/ -ErrorAction SilentlyContinue
+          Copy-Item "$env:VCPKG_INSTALLATION_ROOT/installed/${{ matrix.arch }}-windows/bin/*.dll" package/
+          windeployqt --release --no-translations package/voicemaude-desktop.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item android/app/src/main/assets/environmental package/ -Recurse
+          Copy-Item LICENSE,NOTICE,desktop/README.md package/
+          Copy-Item android/app/src/main/assets/beatrice-native/*.weights package/models/
+          & build/Release/locale-test.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & build/Release/breath-gate-test.exe; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/voice-pack-fixtures.py (Join-Path $env:RUNNER_TEMP 'voice-pack-fixtures')
+          & build/Release/voice-packs-test.exe (Join-Path $env:RUNNER_TEMP 'voice-pack-fixtures') (Join-Path $env:RUNNER_TEMP 'voice-packs-work')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & build/Release/beatrice-lifecycle-test.exe package/models 2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path package/* -DestinationPath VoiceMaude-2.0.0-Windows-${{ matrix.arch }}-${{ matrix.simd }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoiceMaude-Windows-${{ matrix.arch }}-${{ matrix.simd }}
+          path: VoiceMaude-2.0.0-Windows-${{ matrix.arch }}-${{ matrix.simd }}.zip
+          if-no-files-found: error
+      - name: Publish to versioned release
+        if: startsWith(github.ref, 'refs/tags/v2.')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: VoiceMaude-2.0.0-Windows-${{ matrix.arch }}-${{ matrix.simd }}.zip
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15-intel, simd: avx2, arch: intel-x64, qt: clang_64, osx_arch: x86_64}
+          - {runner: macos-14, simd: neon, arch: apple-silicon-arm64, qt: clang_64, osx_arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.2'
+          arch: ${{ matrix.qt }}
+          modules: qtmultimedia
+      - name: Install libsamplerate
+        run: brew install libsamplerate pkg-config ninja
+      - run: git clone --depth 1 --branch cpp https://github.com/mreineck/pocketfft.git /tmp/pocketfft
+      - name: Stage built-in catalog and models
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o "$RUNNER_TEMP/Official-Flamingo-Pack.zip" "$PACK_URL"
+          echo "$PACK_SHA256  $RUNNER_TEMP/Official-Flamingo-Pack.zip" | shasum -a 256 --check --status
+          rm -rf android/app/src/main/assets/beatrice-native
+          mkdir -p android/app/src/main/assets/beatrice-native
+          python3 tools/official-flamingo-pack.py stage \
+            --zip "$RUNNER_TEMP/Official-Flamingo-Pack.zip" \
+            --catalog-out android/app/src/main/assets/voice-catalog.json \
+            --models-dir android/app/src/main/assets/beatrice-native
+          test "$(find android/app/src/main/assets/beatrice-native -maxdepth 1 -name '*.weights' -type f | wc -l)" -eq 18
+      - name: Build macOS app bundle
+        run: |
+          set -euo pipefail
+          export PKG_CONFIG_PATH="$(brew --prefix libsamplerate)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          cmake -S desktop -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DVOICEMAUDE_SIMD=${{ matrix.simd }} -DPOCKETFFT_ROOT=/tmp/pocketfft \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix libsamplerate);$Qt6_DIR/.." \
+            -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }}
+          cmake --build build --parallel 2
+      - name: Test and package macOS (non notarized)
+        run: |
+          set -euo pipefail
+          build/locale-test
+          build/breath-gate-test
+          python3 tools/voice-pack-fixtures.py "$RUNNER_TEMP/voice-pack-fixtures"
+          build/voice-packs-test "$RUNNER_TEMP/voice-pack-fixtures" "$RUNNER_TEMP/voice-packs-work"
+          mkdir -p package/models
+          cp -r build/voicemaude-desktop.app package/VoiceMaude.app
+          cp -r android/app/src/main/assets/environmental package/
+          cp LICENSE NOTICE desktop/README.md package/
+          cp android/app/src/main/assets/beatrice-native/*.weights package/models/
+          build/beatrice-lifecycle-test package/models 2
+          # Déploie Qt dans le bundle, puis signature ad-hoc (pas de
+          # notarisation : premier lancement par clic droit > Ouvrir).
+          macdeployqt package/VoiceMaude.app -always-overwrite
+          codesign --force --deep --sign - package/VoiceMaude.app
+          (cd package && ditto -c -k --sequesterRsrc . \
+            ../VoiceMaude-2.0.0-macOS-${{ matrix.arch }}.zip)
+          ls -lh VoiceMaude-2.0.0-macOS-${{ matrix.arch }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoiceMaude-macOS-${{ matrix.arch }}
+          path: VoiceMaude-2.0.0-macOS-${{ matrix.arch }}.zip
+          if-no-files-found: error
+      - name: Publish to versioned release
+        if: startsWith(github.ref, 'refs/tags/v2.')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: VoiceMaude-2.0.0-macOS-${{ matrix.arch }}.zip
