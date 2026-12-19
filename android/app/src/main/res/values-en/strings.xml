@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  VoiceMaude, English strings (values-en).
+  English translation of the French strings; the French file
+  (values/strings.xml) remains the reference.
+  The engine SharedPreferences keys (selectedVoiceId, pitch, inputGain,
+  volume, pre/post, preStrength/postStrength, steps, buffer, outputRateHz,
+  monitor, virtualNotice) are NOT listed here: they are data keys,
+  not UI strings.
+-->
+<resources>
+    <string name="app_name">VoiceMaude</string>
+    <string name="app_tagline">Local voice conversion</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_voices">Voices</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_guide">Guide</string>
+
+    <!-- Home -->
+    <string name="home_title">Your converted voice</string>
+    <string name="home_controls">Controls</string>
+    <string name="home_noise_intensity">Intensity</string>
+    <string name="home_subtitle">Everything happens on your phone</string>
+    <string name="home_status_label">Status</string>
+    <string name="home_waveform_input">Input (mic)</string>
+    <string name="home_waveform_output">Output (converted voice)</string>
+    <string name="home_no_signal">No signal yet</string>
+    <string name="home_monitor_on">Turn off local monitoring</string>
+    <string name="home_monitor_off">Turn on local monitoring</string>
+    <string name="home_monitor_unavailable">Local monitoring is available when the virtual mic is on</string>
+    <string name="home_pitch_decrease">Lower the pitch by one semitone</string>
+    <string name="home_pitch_increase">Raise the pitch by one semitone</string>
+    <string name="home_pitch_unit">st</string>
+    <string name="home_current_voice">Current voice</string>
+    <string name="home_change_voice">Change voice</string>
+    <string name="home_input_gain">Input volume</string>
+    <string name="home_output_volume">Output volume</string>
+    <string name="home_noise_title">Noise reduction</string>
+    <string name="home_noise_input">Input</string>
+    <string name="home_noise_output">Output</string>
+    <string name="home_input_device">Physical microphone</string>
+    <string name="home_input_device_auto">Automatic</string>
+    <string name="home_local_note">No audio leaves your phone.</string>
+
+    <!-- Engine states -->
+    <string name="state_stopped">Stopped</string>
+    <string name="state_local">Local conversion running</string>
+    <string name="state_virtual_active">Virtual mic on</string>
+    <string name="state_virtual_arming">Preparing the virtual mic…</string>
+    <string name="state_virtual_prepared">Virtual mic ready</string>
+    <string name="state_engine_loading">Loading the engine…</string>
+
+    <!-- Main actions -->
+    <string name="action_arm_virtual">Turn on the virtual mic</string>
+    <string name="action_start_local">Test my voice</string>
+    <string name="action_stop_virtual">Turn off the virtual mic</string>
+    <string name="action_stop_local">Stop the test</string>
+    <string name="action_configure_virtual">Set up the virtual mic</string>
+    <string name="action_open_guide">Open the guide</string>
+    <string name="action_open_settings">Open settings</string>
+
+    <!-- Voices -->
+    <string name="voices_title">Voices</string>
+    <string name="voices_subtitle">Choose the voice you want to hear</string>
+    <string name="voices_source_note">Beatrice 2.0 engine, 15 built-in voices with calibrated pitch. You can also import voice packs.</string>
+    <string name="voices_applied_next_start">Voice applied the next time the mic starts</string>
+    <string name="voices_note">The voice loads the next time the mic starts.</string>
+    <string name="voice_current">Current</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_audio">Audio</string>
+    <string name="settings_output_rate">Output sample rate</string>
+    <string name="settings_output_rate_desc">Can be changed while conversion is running. 48 kHz is the most compatible with Android.</string>
+    <string name="settings_buffer">Audio latency</string>
+    <string name="settings_buffer_desc">A low value reduces the delay. A high value makes the sound more stable.</string>
+    <string name="settings_monitor">Local monitoring</string>
+    <string name="settings_monitor_desc">Hear your converted voice through the speaker. Use headphones to avoid feedback.</string>
+    <string name="settings_virtual_notice">Virtual mic control notification</string>
+    <string name="settings_virtual_notice_desc">Keeps the virtual mic buttons in your notifications.</string>
+    <string name="settings_mic">Mic</string>
+    <string name="settings_mic_desc">Choose how VoiceMaude captures your voice. The change applies the next time capture starts.</string>
+    <string name="settings_mic_standard">Standard (recommended)</string>
+    <string name="settings_mic_standard_desc">Current behavior, unchanged. Keep this on most phones.</string>
+    <string name="settings_mic_recorder">Like the recorder</string>
+    <string name="settings_mic_recorder_desc">Captures like the recording app, without the noise reduction, echo cancellation or automatic gain added by Android. Falls back to Standard automatically if it fails.</string>
+    <string name="settings_mic_raw">Raw, no noise reduction</string>
+    <string name="settings_mic_raw_desc">For phones, especially some Xiaomi models, where the system noise reduction degrades the voice. Volume may be lower. Falls back automatically if raw mode is not supported.</string>
+    <string name="settings_system">System</string>
+    <string name="settings_interface">Interface</string>
+    <string name="settings_floating_button">Floating button</string>
+    <string name="settings_floating_button_desc">Shows a button to turn the virtual mic on or off without reopening the app.</string>
+    <string name="settings_auto_restart">Automatic restart</string>
+    <string name="settings_auto_restart_desc">Re-arms the virtual mic after the phone restarts, if the permission is still valid.</string>
+    <string name="settings_open_app_settings">App settings</string>
+    <string name="settings_open_accessibility">Accessibility settings</string>
+    <string name="settings_open_battery">Turn off battery optimization</string>
+    <string name="settings_open_overlay">Allow display over other apps</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_github">See the code on GitHub</string>
+    <string name="settings_about_body">VoiceMaude 2.0.0
+Local Beatrice 2.0 voice conversion, with nothing sent over the Internet.
+Based on Voracle by fox3000foxy (Apache-2.0). See NOTICE and the licenses in the repository.</string>
+
+    <!-- Guide / onboarding -->
+    <string name="guide_title">Setup guide</string>
+    <string name="guide_subtitle">Choose your brand, follow the steps</string>
+    <string name="guide_quick_title">Get started in 4 steps</string>
+    <string name="guide_quick_body">1. Install Shizuku and start it with ADB.
+2. Allow VoiceMaude in Shizuku.
+3. Turn on the VoiceMaude accessibility service.
+4. Tap “Test my voice” to check, then turn on the virtual mic.</string>
+    <string name="guide_brand_samsung">Samsung</string>
+    <string name="guide_brand_xiaomi">Xiaomi</string>
+    <string name="guide_brand_pixel">Pixel</string>
+    <string name="guide_brand_oneplus">OnePlus</string>
+    <string name="guide_brand_oppo">Oppo</string>
+    <string name="guide_shizuku_title">Shizuku: the privileged bridge</string>
+    <string name="guide_shizuku_body">Shizuku gives VoiceMaude the access it needs for the virtual mic. Install it, start it in ADB mode, then allow VoiceMaude.</string>
+    <string name="guide_open_shizuku">Open Shizuku</string>
+    <string name="guide_restricted_title">Xiaomi: “Restricted settings”</string>
+    <string name="guide_restricted_body">On Xiaomi, allow “Restricted settings” for VoiceMaude. Without this, the accessibility service stays blocked.</string>
+    <string name="guide_open_app_settings">Open VoiceMaude settings</string>
+    <string name="guide_accessibility_title">Accessibility service</string>
+    <string name="guide_accessibility_body">Turn on VoiceMaude in Settings → Accessibility. The service opens the physical mic when an app records.</string>
+    <string name="guide_open_accessibility">Open accessibility settings</string>
+    <string name="guide_battery_title">Battery: do not optimize</string>
+    <string name="guide_battery_body">Turn off battery optimization for VoiceMaude and Shizuku.</string>
+    <string name="guide_open_battery">Open battery settings</string>
+    <string name="guide_overlay_title">Display over other apps</string>
+    <string name="guide_overlay_body">Allow display over other apps to keep the floating button within reach.</string>
+    <string name="guide_open_overlay">Open the display setting</string>
+    <string name="guide_github_title">Source code</string>
+    <string name="guide_github_body">VoiceMaude is a free and open-source project. The code, releases and release notes are on GitHub.</string>
+    <string name="guide_open_github">Open GitHub</string>
+    <string name="guide_samsung_steps">1. Install Shizuku and start it in wireless ADB mode.\n2. In Shizuku, allow VoiceMaude.\n3. Turn on the VoiceMaude accessibility service.\n4. Settings → Battery → VoiceMaude → “Not optimized”.\n5. In VoiceMaude, arm the virtual mic, then start recording in your app (e.g. Samsung Voice Recorder).</string>
+    <string name="guide_xiaomi_steps">1. Settings → Apps → VoiceMaude → allow “Restricted settings” (required, otherwise the accessibility service stays blocked).\n2. Install Shizuku and start it in wireless ADB mode.\n3. In Shizuku, allow VoiceMaude.\n4. Turn on the VoiceMaude accessibility service.\n5. Settings → Apps → VoiceMaude → Battery saver → “No restrictions”, and turn on autostart.\n6. In VoiceMaude, arm the virtual mic, then start recording in your app.</string>
+    <string name="guide_pixel_steps">1. Install Shizuku and start it in wireless ADB mode.\n2. In Shizuku, allow VoiceMaude.\n3. Turn on the VoiceMaude accessibility service.\n4. Settings → Apps → VoiceMaude → Battery → “Unrestricted”.\n5. In VoiceMaude, arm the virtual mic, then start recording in your app.</string>
+    <string name="guide_oneplus_steps">1. Install Shizuku and start it in wireless ADB mode.\n2. In Shizuku, allow VoiceMaude.\n3. Turn on the VoiceMaude accessibility service.\n4. Settings → Battery → Optimization → VoiceMaude → “Don\'t optimize”, and allow auto-launch.\n5. In VoiceMaude, arm the virtual mic, then start recording in your app.</string>
+    <string name="guide_oppo_steps">1. Install Shizuku and start it in wireless ADB mode.\n2. In Shizuku, allow VoiceMaude.\n3. Turn on the VoiceMaude accessibility service.\n4. Settings → Battery → VoiceMaude → allow background activity and auto-launch.\n5. In VoiceMaude, arm the virtual mic, then start recording in your app.</string>
+
+    <string name="guide_call_title">Calls: what works</string>
+    <string name="guide_call_body">A regular SIM call cannot be changed without root. For WhatsApp, Discord, Telegram or Meet, turn on the virtual mic before the call, then choose “VoiceMaude Virtual Microphone” if the app offers a mic choice. Use headphones to avoid feedback.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Welcome to VoiceMaude</string>
+    <string name="onboarding_subtitle">A few settings, then your voice changes everywhere.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_check_status">Check again</string>
+    <string name="onboarding_step_mic">Microphone</string>
+    <string name="onboarding_step_mic_desc">VoiceMaude needs the mic to capture your voice and convert it.</string>
+    <string name="onboarding_step_notif">Notifications</string>
+    <string name="onboarding_step_notif_desc">The control notification lets you stop the virtual mic from any app.</string>
+    <string name="onboarding_step_shizuku_install">Install Shizuku</string>
+    <string name="onboarding_step_shizuku_install_desc">Shizuku provides the privileged access needed for the virtual mic.</string>
+    <string name="onboarding_step_shizuku_start">Start Shizuku</string>
+    <string name="onboarding_step_shizuku_start_desc">Open Shizuku and start it (ADB mode, wireless or via PC).</string>
+    <string name="onboarding_step_shizuku_grant">Allow VoiceMaude in Shizuku</string>
+    <string name="onboarding_step_shizuku_grant_desc">In Shizuku, grant permission to VoiceMaude.</string>
+    <string name="onboarding_step_restricted">Xiaomi: allow “Restricted settings”</string>
+    <string name="onboarding_step_restricted_desc">Without this permission, Android blocks the accessibility service of apps installed outside the Play Store. Settings → Apps → VoiceMaude → “Restricted settings”.</string>
+    <string name="onboarding_step_restricted_confirm">I allowed restricted settings</string>
+    <string name="onboarding_step_accessibility">Turn on the accessibility service</string>
+    <string name="onboarding_step_accessibility_desc">The virtual mic uses this service to open the physical mic while recording.</string>
+    <string name="onboarding_step_battery">Battery: unrestricted (recommended)</string>
+    <string name="onboarding_step_battery_desc">Stops the system from cutting off conversion in the background.</string>
+    <string name="onboarding_step_overlay">Display over other apps (recommended)</string>
+    <string name="onboarding_step_overlay_desc">Keeps the controls within reach during a call or a recording.</string>
+    <string name="onboarding_open_shizuku">Open Shizuku</string>
+    <string name="onboarding_allow">Allow</string>
+    <string name="onboarding_open">Open</string>
+    <string name="onboarding_done">All set!</string>
+    <string name="onboarding_shizuku_denied">Shizuku denied the permission. Try again from Shizuku, then check again.</string>
+
+    <!-- Custom settings per voice profile -->
+    <string name="custom_title">Voice settings</string>
+    <string name="custom_subtitle">These settings are specific to this voice.</string>
+    <string name="custom_pitch">Pitch</string>
+    <string name="custom_treble">Treble (high-frequency EQ)</string>
+    <string name="custom_bass">Bass (low-frequency EQ)</string>
+    <string name="custom_tempo">Speed / tempo</string>
+    <string name="custom_formant">Formant</string>
+    <string name="custom_apply_live">Live</string>
+    <string name="custom_apply_next_start">On next start</string>
+    <string name="custom_apply_unsupported">Not supported</string>
+    <string name="custom_unsupported_desc">The engine does not support this setting yet. Your value is saved for this voice and will be applied as soon as the engine allows it.</string>
+    <string name="custom_next_start_desc">Applied the next time the mic starts.</string>
+
+    <!-- Miscellaneous -->
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Try again</string>
+    <string name="common_done">Done</string>
+    <string name="common_recommended">Recommended</string>
+    <string name="common_required">Required</string>
+    <string name="error_shizuku_unavailable">Shizuku unavailable or permission missing</string>
+    <string name="error_mic_denied">Microphone permission denied</string>
+
+    <!-- Voice packs (2.0) -->
+    <string name="pack_title">Voice packs</string>
+    <string name="pack_subtitle">Import a Beatrice voice pack (.zip): its voices are added to the list, without reinstalling the app. Importing the same pack again updates it.</string>
+    <string name="pack_import">Import a voice pack (.zip)</string>
+    <string name="pack_imported">Pack “%1$s” imported: %2$d voices added.</string>
+    <string name="pack_import_failed_title">Could not import the pack</string>
+    <string name="pack_delete">Delete the pack</string>
+    <string name="pack_delete_title">Delete this pack?</string>
+    <string name="pack_delete_body">The pack “%1$s” and all its voices will be deleted from your phone. Built-in voices are not affected.</string>
+    <string name="pack_delete_failed">Deleting the pack failed.</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Breath gate, ambience, output (2.0) -->
+    <string name="settings_breath_gate">Reduce breathing sounds</string>
+    <string name="settings_breath_gate_desc">Softens breathing noise between sentences (Silero detection, local). Off by default.</string>
+    <string name="settings_breath_attenuation">Breathing attenuation</string>
+    <string name="settings_breath_attenuation_desc">The higher the value, the more breathing sounds are reduced.</string>
+    <string name="settings_environment">Ambience</string>
+    <string name="settings_environment_desc">Adds a local ambient sound behind your converted voice (forest, rain, apartment…). Applied the next time the mic starts, at 24 or 48 kHz.</string>
+    <string name="settings_output_device">Audio output</string>
+
+    <!-- Engine/pack errors (from Voracle 2.4.6, FR) -->
+    <string name="error_unsupported_playback_rate">Unsupported playback rate: %1$d</string>
+    <string name="error_audio_track_init">AudioTrack initialization failed at %1$d Hz</string>
+    <string name="error_beatrice_init">Beatrice initialization failed</string>
+    <string name="error_unsupported_mic">Unsupported microphone format</string>
+    <string name="error_audio_init">Audio initialization failed</string>
+    <string name="error_mic_not_started">The microphone did not start</string>
+    <string name="error_mic_error">Microphone error %1$d</string>
+    <string name="error_playback">Playback error %1$d</string>
+    <string name="error_unsupported_env_profile">Unsupported ambience profile</string>
+    <string name="error_invalid_env_path">Invalid ambience path</string>
+    <string name="error_missing_sha256">Missing SHA-256</string>
+    <string name="error_create_env_dir">Could not create the ambience folder</string>
+    <string name="error_ambience_checksum">Incorrect ambience checksum</string>
+    <string name="error_cannot_replace_ambience">Could not replace the cached ambience</string>
+    <string name="error_cannot_cache_ambience">Could not cache the ambience</string>
+    <string name="error_opus_start">Failed to start the Opus ambience</string>
+    <string name="error_a11y_timeout">Accessibility microphone timed out</string>
+    <string name="err_invalid_zip_file">Invalid ZIP file: %1$s</string>
+    <string name="err_invalid_pack_json">Invalid pack.json: %1$s</string>
+    <string name="err_invalid_catalog">Invalid voice catalog</string>
+    <string name="err_invalid_catalog_file">Invalid voice-catalog.json: %1$s</string>
+    <string name="err_invalid_pack_schema">Invalid pack schema</string>
+    <string name="err_invalid_pack_id">Invalid pack ID</string>
+    <string name="err_invalid_pack_name">Invalid pack name</string>
+    <string name="err_invalid_version">Invalid version</string>
+    <string name="err_invalid_voice_id">Invalid voice ID</string>
+    <string name="err_invalid_voice_label">Invalid voice label</string>
+    <string name="err_invalid_speaker">Invalid speaker index</string>
+    <string name="err_invalid_pitch">Invalid pitch</string>
+    <string name="err_duplicate_voice_id">Duplicate voice ID</string>
+    <string name="err_speakers_contiguous">Speaker indices must be contiguous</string>
+    <string name="err_invalid_default_voice">Invalid default voice</string>
+    <string name="err_unexpected_models">Unexpected or missing model files</string>
+    <string name="err_missing_file">%1$s missing</string>
+    <string name="err_file_too_large">%1$s too large</string>
+    <string name="err_invalid_png_icon">Invalid PNG icon: %1$s</string>
+    <string name="err_png_too_large">PNG icon too large: %1$s</string>
+    <string name="err_missing_icon">Missing icon: %1$s</string>
+    <string name="err_official_builtin">The official pack is built in, it is not a runtime pack</string>
+    <string name="err_pack_dir_mismatch">Inconsistent pack folder: %1$s</string>
+    <string name="err_invalid_pack_layout">Invalid pack structure: %1$s</string>
+    <string name="err_invalid_model">Invalid model: %1$s</string>
+    <string name="err_invalid_icons_dir">Invalid icons folder</string>
+    <string name="err_unexpected_icon_entry">Unexpected icon entry: %1$s</string>
+    <string name="err_icon_unknown_voice">Icon for an unknown voice: %1$s</string>
+    <string name="err_missing_zip">Missing ZIP file</string>
+    <string name="err_too_many_entries">Too many entries in the ZIP</string>
+    <string name="err_unexpected_directory">Unexpected folder: %1$s</string>
+    <string name="err_unsafe_zip_path">Unsafe ZIP path: %1$s</string>
+    <string name="err_duplicate_zip_entry">Duplicate ZIP entry: %1$s</string>
+    <string name="err_pack_too_large">The pack exceeds 2 GiB</string>
+    <string name="err_missing_pack_json_root">pack.json missing (files must be at the root of the ZIP)</string>
+    <string name="err_missing_catalog_root">voice-catalog.json missing (files must be at the root of the ZIP)</string>
+    <string name="err_official_already_builtin">The official Flamingo voices are already built in; this pack was not imported</string>
+    <string name="err_unexpected_entry">Unexpected entry: %1$s</string>
+    <string name="err_older_version">Older version than the installed pack (%1$s)</string>
+    <string name="err_create_staging_dir">Could not create the temporary folder</string>
+    <string name="err_create_staging_icons">Could not create the temporary icons folder</string>
+    <string name="err_cannot_replace_pack">Could not replace the pack: %1$s</string>
+    <string name="err_cannot_install_pack">Could not install the pack: %1$s</string>
+    <string name="err_missing_model">Missing model: %1$s</string>
+</resources>

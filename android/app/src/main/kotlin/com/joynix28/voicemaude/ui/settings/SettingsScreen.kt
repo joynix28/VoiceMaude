@@ -1,9 +1,8 @@
 // VoiceMaude — écran Réglages (paramètres avancés).
 // Propriétaire : agent Android UI.
-// Reprend la page paramètres de MainActivity.java : fréquence de sortie,
-// étapes ODE, buffer, monitoring, notice du micro virtuel, raccourcis
-// système, à propos. Les étapes ODE passent par le profil de voix
-// (VoiceProfileStore) ; fréquence et buffer restent globaux (matériel).
+// Même visuel qu'en 1.1.1. En 2.0 (Beatrice) : les étapes ODE ont disparu
+// (le moteur n'en a pas), remplacées par le breath gate, l'ambiance
+// environnementale et le choix de la sortie audio.
 
 package com.joynix28.voicemaude.ui.settings
 
@@ -134,19 +133,122 @@ fun SettingsScreen(
         )
         Spacer(Modifier.height(8.dp))
 
-        val currentProfile = profile
-        if (currentProfile != null) {
+        // Breath gate Silero : atténue les respirations entre les phrases.
+        SettingSwitch(
+            label = stringResource(R.string.settings_breath_gate),
+            checked = settingsSnapshot.breathGate,
+            onCheckedChange = { settings.setBreathGate(it) },
+            description = stringResource(R.string.settings_breath_gate_desc),
+        )
+        if (settingsSnapshot.breathGate) {
+            Spacer(Modifier.height(8.dp))
             SettingSlider(
-                label = stringResource(R.string.settings_steps),
-                value = currentProfile.steps,
-                range = 1..8,
+                label = stringResource(R.string.settings_breath_attenuation),
+                value = settingsSnapshot.breathAttenuation,
+                range = 0..40,
                 step = 1,
-                onValueChange = { profileStore.setSteps(it, settings) },
+                onValueChange = { settings.setBreathAttenuation(it) },
+                format = { "$it dB" },
                 applyMode = ApplyMode.LIVE,
-                description = stringResource(R.string.settings_steps_desc),
+                description = stringResource(R.string.settings_breath_attenuation_desc),
             )
         }
         Spacer(Modifier.height(8.dp))
+
+        // Ambiance environnementale (24/48 kHz, appliquée au prochain démarrage).
+        val envChoices = remember {
+            com.joynix28.voicemaude.EnvironmentalEffects.choices(context)
+        }
+        if (envChoices.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.settings_environment),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            var envExpanded by remember { mutableStateOf(false) }
+            val envSelected = envChoices.find { it.id == settingsSnapshot.environmentProfile }
+                ?: envChoices.first()
+            ExposedDropdownMenuBox(
+                expanded = envExpanded,
+                onExpandedChange = { envExpanded = it },
+            ) {
+                TextField(
+                    value = envSelected.label,
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = envExpanded)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                )
+                ExposedDropdownMenu(
+                    expanded = envExpanded,
+                    onDismissRequest = { envExpanded = false },
+                ) {
+                    for (choice in envChoices) {
+                        DropdownMenuItem(
+                            text = { Text(choice.label) },
+                            onClick = {
+                                settings.setEnvironmentProfile(choice.id)
+                                envExpanded = false
+                            },
+                        )
+                    }
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_environment_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+
+        // Sortie audio préférée (appliquée au prochain démarrage).
+        val outputDevices = remember { engine.outputDevices(context) }
+        if (outputDevices.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.settings_output_device),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            var outExpanded by remember { mutableStateOf(false) }
+            val outSelected = outputDevices.find { it.id == settingsSnapshot.outputDeviceId }
+                ?: outputDevices.first()
+            ExposedDropdownMenuBox(
+                expanded = outExpanded,
+                onExpandedChange = { outExpanded = it },
+            ) {
+                TextField(
+                    value = outSelected.label,
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = outExpanded)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                )
+                ExposedDropdownMenu(
+                    expanded = outExpanded,
+                    onDismissRequest = { outExpanded = false },
+                ) {
+                    for (device in outputDevices) {
+                        DropdownMenuItem(
+                            text = { Text(device.label) },
+                            onClick = {
+                                settings.setOutputDeviceId(device.id)
+                                outExpanded = false
+                            },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
 
         if (Build.VERSION.SDK_INT >= 31) {
             SettingSlider(

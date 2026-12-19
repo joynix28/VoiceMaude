@@ -278,6 +278,15 @@ class EngineAdapter : VoiceEngine {
         return result
     }
 
+    override fun outputDevices(context: Context): List<InputDevice> {
+        val audio = context.getSystemService(AudioManager::class.java) ?: return emptyList()
+        val result = mutableListOf(InputDevice(-1, "Automatique"))
+        for (device in audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            result += InputDevice(device.id, "${device.productName} (id ${device.id})")
+        }
+        return if (result.size <= 2) emptyList() else result
+    }
+
     override fun isAccessibilityEnabled(context: Context): Boolean =
         VoiceMaudeAccessibilityService.available()
 

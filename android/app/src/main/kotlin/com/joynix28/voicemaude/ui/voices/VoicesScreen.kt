@@ -1,27 +1,10 @@
-// VoiceMaude — écran Voix.
-// Propriétaire : agent Android UI.
-//
-// - Sélecteur EXTENSIBLE : les voix viennent de VoiceCatalogProvider
-//   (VoiceCatalogAdapter depuis le 09/12/2026 : les 7 voix d'origine lues
-//   dans assets/voices.json + les profils custom de CustomVoiceStore).
-//   AUCUNE voix n'est codée en dur dans cet écran.
-// - Sélection d'une voix : la clé moteur "selectedVoiceId" reçoit
-//   voice.engineVoiceId (id SOURCE pour un custom, sinon id), tandis que
-//   le profil de réglages est keyé par voice.id (VoiceSettings.profileId).
-//   Sans cette distinction, un custom écrirait "custom_xxx" dans la clé
-//   moteur et PublicAssets.prepare() le rejetterait ("Unknown voice").
-// - Sous la voix choisie : section « Réglages custom » persistée PAR PROFIL
-//   (VoiceProfileStore). Chaque curseur porte un badge : « En direct »
-//   (vérifié : lu à chaque bloc par ConversionService.stream),
-//   « Au prochain démarrage » (par prudence tant que l'agent Audio n'a pas
-//   confirmé le direct), « Non supporté » (moteur amont : signature native
-//   sans aigus/graves/tempo/formant — valeurs conservées pour plus tard).
-// - Import MP3/WAV : point d'entrée vers VoiceCatalogProvider.importAudio().
-//   La voix custom dérive de la voix moteur ACTUELLEMENT sélectionnée
-//   (settingsSnapshot.voiceId, toujours un id d'origine) : c'est elle qui
-//   fournit l'embedding, l'audio importé devient l'échantillon de référence.
-//   Avertissement honnête affiché en permanence : voix custom par
-//   transformation, pas un clonage d'identité vérifié.
+// VoiceMaude 2.0 — écran Voix (même visuel, moteur Beatrice 2.0).
+// - 15 voix intégrées + voix des packs importés, via VoiceCatalogProvider.
+// - Sélection : clé moteur "selectedVoiceId" = voice.engineVoiceId,
+//   profil de réglages keyé par voice.id (VoiceProfileStore).
+// - Packs de voix : import ZIP (mise à jour si même pack_id), suppression
+//   du pack depuis une de ses voix. Format : docs/voice-packs.md.
+// - Réglages par voix sous la liste (pitch, gains, graves/aigus en direct).
 
 package com.joynix28.voicemaude.ui.voices
 
@@ -41,7 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AudioFile
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Upload
@@ -52,6 +35,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,7 +68,6 @@ import com.joynix28.voicemaude.ui.engine.VoiceSettings
 import kotlinx.coroutines.launch
 
 private sealed interface ImportDialog {
-    data object NotSupported : ImportDialog
     data class Failed(val reason: String) : ImportDialog
 }
 
@@ -101,51 +85,28 @@ fun VoicesScreen(
     var importDialog by remember { mutableStateOf<ImportDialog?>(null) }
 
     val voices = remember(catalogVersion) { catalog.listVoices(context) }
-    // Voix d'origine dont dérivera un import : la voix moteur active
-    // (toujours un id d'origine — un custom écrit l'id de sa SOURCE ici).
-    val sourceVoiceName = voices.find { it.id == settingsSnapshot.voiceId }?.displayName
-        ?: settingsSnapshot.voiceId
     val scope = rememberCoroutineScope()
     val supportedCustom = remember { engine.supportedCustomParams() }
     fun modeFor(param: CustomParam): ApplyMode =
         if (supportedCustom.contains(param)) ApplyMode.LIVE else ApplyMode.UNSUPPORTED
-
+    var packToDelete by remember { mutableStateOf<com.joynix28.voicemaude.ui.engine.VoiceEntry?>(null) }
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent(),
     ) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val displayName = uri.lastPathSegment
-            ?.substringAfterLast('/')
-            ?.substringBeforeLast('.')
-            ?.takeIf { it.isNotBlank() }
-            ?: "Voix importée"
-        // importAudio est suspend (décodage MediaCodec) : on ne bloque
-        // jamais le thread UI. La source est la voix moteur active.
         scope.launch {
-            try {
-                when (val result = catalog.importAudio(
-                    context, uri, displayName, settingsSnapshot.voiceId,
-                )) {
-                    is ImportResult.Imported -> {
-                        catalogVersion++
-                        settings.setVoiceId(result.voice.engineVoiceId)
-                        settings.setProfileId(result.voice.id)
-                        profileStore.selectVoice(result.voice.id, settings)
-                        Toast.makeText(
-                            context,
-                            "Profil « ${result.voice.displayName} » créé, basé sur $sourceVoiceName.",
-                            Toast.LENGTH_LONG,
-                        ).show()
-                    }
-                    ImportResult.NotSupported -> importDialog = ImportDialog.NotSupported
-                    is ImportResult.Failed -> importDialog = ImportDialog.Failed(result.reason)
+            when (val result = catalog.importPack(context, uri)) {
+                is ImportResult.Imported -> {
+                    catalogVersion++
+                    Toast.makeText(
+                        context,
+                        context.getString(
+                            R.string.pack_imported, result.packName, result.voiceCount,
+                        ),
+                        Toast.LENGTH_LONG,
+                    ).show()
                 }
-            } catch (error: Exception) {
-                // Une exception MediaCodec/SAF ne doit jamais laisser l'UI
-                // silencieuse : on affiche la cause.
-                importDialog = ImportDialog.Failed(
-                    error.message ?: error.javaClass.simpleName,
-                )
+                is ImportResult.Failed -> importDialog = ImportDialog.Failed(result.reason)
             }
         }
     }
@@ -233,6 +194,14 @@ fun VoicesScreen(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
+                    if (voice.packId != null) {
+                        IconButton(onClick = { packToDelete = voice }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Delete,
+                                contentDescription = stringResource(R.string.pack_delete),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -243,6 +212,27 @@ fun VoicesScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
+
+        // ─── Packs de voix ───────────────────────────────────────────────
+        SectionTitle(stringResource(R.string.pack_title))
+        Text(
+            text = stringResource(R.string.pack_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { importLauncher.launch("application/zip") },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Upload,
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.pack_import))
+        }
+        Spacer(Modifier.height(16.dp))
 
         // ─── Réglages custom (profil de la voix choisie) ─────────────────
         val currentProfile = profile
@@ -317,21 +307,11 @@ fun VoicesScreen(
         Spacer(Modifier.height(16.dp))
     }
 
-    // ─── Dialogues d'import ──────────────────────────────────────────────
+    // ─── Dialogues packs ─────────────────────────────────────────────
     when (val dialog = importDialog) {
-        ImportDialog.NotSupported -> AlertDialog(
-            onDismissRequest = { importDialog = null },
-            title = { Text(stringResource(R.string.import_unsupported_title)) },
-            text = { Text(stringResource(R.string.import_unsupported_body)) },
-            confirmButton = {
-                Button(onClick = { importDialog = null }) {
-                    Text(stringResource(R.string.common_done))
-                }
-            },
-        )
         is ImportDialog.Failed -> AlertDialog(
             onDismissRequest = { importDialog = null },
-            title = { Text(stringResource(R.string.import_failed_title)) },
+            title = { Text(stringResource(R.string.pack_import_failed_title)) },
             text = { Text(dialog.reason) },
             confirmButton = {
                 Button(onClick = { importDialog = null }) {
@@ -340,5 +320,46 @@ fun VoicesScreen(
             },
         )
         null -> Unit
+    }
+    packToDelete?.let { voice ->
+        AlertDialog(
+            onDismissRequest = { packToDelete = null },
+            title = { Text(stringResource(R.string.pack_delete_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.pack_delete_body,
+                        voice.packName ?: voice.packId ?: "",
+                    ),
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val packId = voice.packId
+                    packToDelete = null
+                    if (packId != null) {
+                        scope.launch {
+                            if (catalog.deletePack(context, packId)) {
+                                if (settingsSnapshot.voiceId.startsWith("$packId:")) {
+                                    settings.setVoiceId("skye")
+                                    settings.setProfileId("skye")
+                                    profileStore.selectVoice("skye", settings)
+                                }
+                                catalogVersion++
+                            } else {
+                                importDialog = ImportDialog.Failed(
+                                    context.getString(R.string.pack_delete_failed),
+                                )
+                            }
+                        }
+                    }
+                }) { Text(stringResource(R.string.pack_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { packToDelete = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }

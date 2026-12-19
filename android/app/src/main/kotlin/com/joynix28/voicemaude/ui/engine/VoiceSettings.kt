@@ -39,6 +39,13 @@ data class SettingsSnapshot(
     /** Mode micro physique : "standard" (défaut), "recorder" ou "raw". */
     val micMode: String,
     val onboardingDone: Boolean,
+    /** Breath gate Silero (Voracle 2.4.6), défaut désactivé. */
+    val breathGate: Boolean,
+    val breathAttenuation: Int,
+    /** Profil d'ambiance environnementale ("off" = aucun). */
+    val environmentProfile: String,
+    /** Sortie audio préférée (-1 = automatique). */
+    val outputDeviceId: Int,
 )
 
 class VoiceSettings(context: Context) {
@@ -70,6 +77,11 @@ class VoiceSettings(context: Context) {
         // Nouvelle clé 1.1.1, lue par ConversionService et le service
         // d'accessibilité à chaque ouverture de capture.
         const val KEY_MIC_MODE = "micMode"
+        // Clés 2.0 (moteur Beatrice / Voracle 2.4.6).
+        const val KEY_BREATH_GATE = "breathGate"
+        const val KEY_BREATH_ATTENUATION = "breathAttenuation"
+        const val KEY_ENVIRONMENT_PROFILE = "environmentProfile"
+        const val KEY_OUTPUT_DEVICE_ID = "outputDeviceId"
         const val MIC_MODE_STANDARD = "standard"
         const val MIC_MODE_RECORDER = "recorder"
         const val MIC_MODE_RAW = "raw"
@@ -127,6 +139,10 @@ class VoiceSettings(context: Context) {
         inputDeviceId = prefs.getInt(KEY_INPUT_DEVICE_ID, DEFAULT_INPUT_DEVICE_ID),
         micMode = normalizeMicMode(prefs.getString(KEY_MIC_MODE, DEFAULT_MIC_MODE)),
         onboardingDone = prefs.getBoolean(KEY_ONBOARDING_DONE, false),
+        breathGate = prefs.getBoolean(KEY_BREATH_GATE, false),
+        breathAttenuation = prefs.getInt(KEY_BREATH_ATTENUATION, 16),
+        environmentProfile = prefs.getString(KEY_ENVIRONMENT_PROFILE, "off") ?: "off",
+        outputDeviceId = prefs.getInt(KEY_OUTPUT_DEVICE_ID, -1),
     )
 
     private fun normalizeMicMode(value: String?): String = when (value) {
@@ -171,6 +187,10 @@ class VoiceSettings(context: Context) {
     fun setMicMode(mode: String) = apply {
         prefs.edit().putString(KEY_MIC_MODE, normalizeMicMode(mode)).apply(); refresh()
     }
+    fun setBreathGate(enabled: Boolean) = apply { prefs.edit().putBoolean(KEY_BREATH_GATE, enabled).apply(); refresh() }
+    fun setBreathAttenuation(db: Int) = apply { prefs.edit().putInt(KEY_BREATH_ATTENUATION, db.coerceIn(0, 40)).apply(); refresh() }
+    fun setEnvironmentProfile(id: String) = apply { prefs.edit().putString(KEY_ENVIRONMENT_PROFILE, id).apply(); refresh() }
+    fun setOutputDeviceId(id: Int) = apply { prefs.edit().putInt(KEY_OUTPUT_DEVICE_ID, id).apply(); refresh() }
     fun setOnboardingDone(done: Boolean) = apply { prefs.edit().putBoolean(KEY_ONBOARDING_DONE, done).apply(); refresh() }
 
     /** Lecture directe (sans flow) pour l'adaptateur moteur. */

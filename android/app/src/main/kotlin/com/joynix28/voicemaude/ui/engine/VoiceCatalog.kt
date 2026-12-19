@@ -1,194 +1,130 @@
-// VoiceMaude — catalogue de voix branché sur le vrai package voice.
-// Propriétaire : agent Android UI (adaptateur) + agent Voix custom (package voice).
+// VoiceMaude 2.0 — catalogue de voix de l'UI, branché sur le moteur
+// Beatrice 2.0 (package com.joynix28.voicemaude.engine, repris de
+// Voracle 2.4.6 par Foxy, Apache-2.0).
 //
-// Historique : ce fichier définissait d'abord une INTERFACE ATTENDUE
-// (BuiltInVoiceCatalog, 7 voix codées en dur, importAudio() = NotSupported)
-// en attendant le package com.joynix28.voicemaude.voice. Depuis le
-// 09/12/2026, le vrai catalogue existe : cet adaptateur ne fait plus que
-// traduire entre l'API du package voice et les types que l'UI Compose
-// consomme déjà (VoiceEntry / VoiceCatalogProvider / ImportResult UI).
-// AUCUNE voix n'est codée en dur ici : les 7 voix d'origine sont lues
-// dans assets/voices.json par VoiceCatalog.loadBuiltins().
-//
-// Règles (contrat moteur, voir voice/VoiceProfile.kt et VOICES-CUSTOM.md) :
-// - L'UI liste des VoiceEntry (id = id du PROFIL, "custom_xxx" pour un custom).
-// - Le moteur ne connaît que l'id de la voix SOURCE : VoiceEntry.engineVoiceId
-//   (== id pour une voix d'origine, == sourceVoiceId pour un custom).
-//   C'est engineVoiceId — jamais id — qu'il faut écrire dans la clé
-//   moteur "selectedVoiceId" (VoiceSettings.setVoiceId).
-// - Les réglages par profil (VoiceProfileStore, UI) restent keyés par l'id
-//   du PROFIL (VoiceSettings.selectedProfileId), pas par l'id moteur.
-// - Un import MP3/WAV crée un profil CUSTOM_TRANSFORM par transformation
-//   (voix source + réglages + échantillon de référence local). Ce n'est
-//   PAS un clonage d'identité vérifié : la mention honnête
-//   VoiceProfile.CUSTOM_HONEST_LABEL est affichée telle quelle.
+// - 15 voix intégrées (pack Flamingo officiel) lues dans
+//   assets/voice-catalog.json, pitch par défaut calibré par voix.
+// - Packs de voix runtime importables (ZIP), mettables à jour et
+//   supprimables sans reconstruire l'app ; leurs voix sont préfixées
+//   "<pack_id>:<voice_id>" côté moteur.
+// - L'ancien import MP3/WAV par transformation (moteur MeanVC2) a disparu
+//   avec l'ancien moteur : les voix custom passent maintenant par les
+//   packs Beatrice (voir docs/voice-packs.md).
 
 package com.joynix28.voicemaude.ui.engine
 
 import android.content.Context
 import android.net.Uri
-import android.provider.OpenableColumns
-import com.joynix28.voicemaude.voice.AdvancedVoiceSettings
-import com.joynix28.voicemaude.voice.AudioImport
-import com.joynix28.voicemaude.voice.CustomVoiceStore
-import com.joynix28.voicemaude.voice.ImportResult as VoiceImportResult
-import com.joynix28.voicemaude.voice.VoiceCatalog as RealVoiceCatalog
-import com.joynix28.voicemaude.voice.VoiceKind
-import com.joynix28.voicemaude.voice.VoiceProfile as RealVoiceProfile
+import com.joynix28.voicemaude.EnginePreload
+import com.joynix28.voicemaude.engine.VoiceCatalog as EngineVoiceCatalog
+import com.joynix28.voicemaude.engine.VoicePackStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 
-/** Une voix sélectionnable. isCustom = ajoutée via le catalogue custom. */
+/** Une voix sélectionnable dans l'UI. */
 data class VoiceEntry(
     val id: String,
     val displayName: String,
+    /** true si la voix vient d'un pack importé (supprimable avec le pack). */
     val isCustom: Boolean = false,
-    /** Libellé d'origine affiché sous le nom (ex. « Voix d'origine », mention honnête custom). */
+    /** Libellé d'origine affiché sous le nom. */
     val sourceLabel: String? = null,
-    /**
-     * Id à écrire dans la clé moteur "selectedVoiceId".
-     * Voix d'origine : == id. Voix custom : id de la voix SOURCE
-     * (le moteur charge l'embedding de la source ; le profil custom est
-     * une surcouche de réglages — voir RealVoiceCatalog.resolveEngineVoiceId).
-     */
+    /** Id à écrire dans la clé moteur "selectedVoiceId" (== id en 2.0). */
     val engineVoiceId: String = id,
+    /** Pitch par défaut calibré de la voix (demi-tons, ajouté au réglage). */
+    val pitchDefault: Int = 0,
+    /** Pack d'origine, null pour une voix intégrée. */
+    val packId: String? = null,
+    val packName: String? = null,
 )
 
-/** Résultat d'un import MP3/WAV comme voix custom. */
+/** Résultat d'un import de pack de voix. */
 sealed interface ImportResult {
-    /** Voix créée et listable. */
-    data class Imported(val voice: VoiceEntry) : ImportResult
-
-    /** Extraction d'embedding / transformation indisponible sur l'appareil. */
-    data object NotSupported : ImportResult
-
-    /** Échec (fichier illisible, format refusé, …). */
+    data class Imported(val packName: String, val voiceCount: Int) : ImportResult
     data class Failed(val reason: String) : ImportResult
 }
 
 interface VoiceCatalogProvider {
-    /** Toutes les voix : 7 d'origine + customs, triées par nom (ordre de allProfiles). */
+    /** Voix intégrées + voix des packs importés. */
     fun listVoices(context: Context): List<VoiceEntry>
 
-    /**
-     * Importe un MP3/WAV comme voix custom PAR TRANSFORMATION.
-     * [sourceVoiceId] = id de la voix d'origine dont le profil dérive
-     * (son embedding est réutilisé ; l'audio importé devient l'échantillon
-     * de référence local, pas un embedding). Suspend : décodage MediaCodec
-     * sur Dispatchers.IO côté AudioImport.
-     * Honnêteté requise : ne jamais présenter le résultat comme un clonage
-     * d'identité vérifié (voir VoiceProfile.CUSTOM_HONEST_LABEL).
-     */
-    suspend fun importAudio(
-        context: Context,
-        uri: Uri,
-        displayName: String,
-        sourceVoiceId: String,
-    ): ImportResult
+    /** Importe (ou met à jour) un pack de voix ZIP Beatrice v2. */
+    suspend fun importPack(context: Context, uri: Uri): ImportResult
+
+    /** Supprime un pack importé et ses voix. False si échec. */
+    suspend fun deletePack(context: Context, packId: String): Boolean
 }
 
-/** Traduit un profil du package voice en entrée listable par l'UI. */
-private val PIPER_VOICE_IDS = setOf("siwis", "jessica", "tom", "pierre")
-
-private fun RealVoiceProfile.toVoiceEntry(): VoiceEntry = VoiceEntry(
-    id = id,
-    displayName = displayName,
-    isCustom = kind == VoiceKind.CUSTOM_TRANSFORM,
-    sourceLabel = when {
-        kind == VoiceKind.CUSTOM_TRANSFORM -> honestLabel()
-        id in PIPER_VOICE_IDS -> "Voix Piper (MIT)"
-        else -> "Voix Voracle d'origine"
-    },
-    engineVoiceId = engineVoiceId(),
-)
-
-/**
- * Adaptateur UI ↔ vrai catalogue (package voice). Point de branchement
- * unique du catalogue, résolu par [resolveVoiceCatalog].
- */
 object VoiceCatalogAdapter : VoiceCatalogProvider {
 
-    override fun listVoices(context: Context): List<VoiceEntry> =
-        RealVoiceCatalog.allProfiles(context, CustomVoiceStore(context))
-            .map { it.toVoiceEntry() }
-
-    override suspend fun importAudio(
-        context: Context,
-        uri: Uri,
-        displayName: String,
-        sourceVoiceId: String,
-    ): ImportResult {
-        val store = CustomVoiceStore(context)
-        val knownIds = RealVoiceCatalog.builtinIds(context)
-        if (knownIds.isEmpty()) {
-            return ImportResult.Failed(
-                "Catalogue de voix indisponible (voices.json illisible).",
+    override fun listVoices(context: Context): List<VoiceEntry> {
+        val catalog = EngineVoiceCatalog(context)
+        val packNames = catalog.packs.associate { it.packId to it.name }
+        return catalog.voices.map { voice ->
+            VoiceEntry(
+                id = voice.id,
+                displayName = voice.label,
+                isCustom = voice.packId != null,
+                sourceLabel = if (voice.packId == null) {
+                    "Voix Beatrice intégrée"
+                } else {
+                    "Pack ${packNames[voice.packId] ?: voice.packId}"
+                },
+                engineVoiceId = voice.id,
+                pitchDefault = voice.pitch,
+                packId = voice.packId,
+                packName = voice.packId?.let { packNames[it] },
             )
         }
-        if (sourceVoiceId !in knownIds) {
-            return ImportResult.Failed("Voix source inconnue : $sourceVoiceId.")
-        }
-        val cleanName = displayName.trim().take(40).ifBlank { "Voix importée" }
-        val profileId = freeCustomId(store, cleanName)
-        val profile = RealVoiceProfile(
-            id = profileId,
-            displayName = cleanName,
-            kind = VoiceKind.CUSTOM_TRANSFORM,
-            sourceVoiceId = sourceVoiceId,
-            embeddingRef = null,
-            settings = AdvancedVoiceSettings(),
-            reference = null,
-        )
-        return when (val result = AudioImport.importReferenceSample(context, uri, profileId)) {
-            is VoiceImportResult.Success -> {
-                val reference = AudioImport.buildReference(
-                    profileId,
-                    queryDisplayName(context, uri) ?: cleanName,
-                    result.audio,
-                    result.storedFile,
-                )
-                try {
-                    store.saveProfile(profile.copy(reference = reference), knownIds)
-                } catch (e: IllegalArgumentException) {
-                    AudioImport.deleteStoredReference(context.filesDir, profileId)
-                    return ImportResult.Failed("Profil invalide : ${e.message}")
-                }
-                ImportResult.Imported(profile.copy(reference = reference).toVoiceEntry())
-            }
-            is VoiceImportResult.Failure -> ImportResult.Failed(result.error.message ?: "Échec de l'import.")
-        }
     }
 
-    /**
-     * Id custom libre : "custom_<slug>", suffixé _2, _3… en cas de collision.
-     * Le slug est tronqué à 29 caractères pour que l'id reste valide
-     * (regex custom_[a-z0-9_]{1,32}) même avec un suffixe à deux chiffres.
-     */
-    private fun freeCustomId(store: CustomVoiceStore, displayName: String): String {
-        val base = RealVoiceProfile.customIdFromName(displayName)
-        var candidate = base
-        var suffix = 2
-        while (store.profileExists(candidate)) {
-            candidate = base.take(29) + "_$suffix"
-            suffix++
-        }
-        return candidate
-    }
-
-    /** Nom affiché du fichier choisi (colonne SAF), ou null. */
-    private fun queryDisplayName(context: Context, uri: Uri): String? {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                    if (index >= 0) return cursor.getString(index)?.takeIf { it.isNotBlank() }
+    override suspend fun importPack(context: Context, uri: Uri): ImportResult =
+        withContext(Dispatchers.IO) {
+            var tmp: File? = null
+            try {
+                tmp = File.createTempFile("pack-import-", ".zip", context.cacheDir)
+                val input = context.contentResolver.openInputStream(uri)
+                    ?: throw IOException("Fichier illisible")
+                input.use { stream ->
+                    FileOutputStream(tmp).use { out ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = stream.read(buffer)
+                            if (n < 0) break
+                            out.write(buffer, 0, n)
+                        }
+                    }
                 }
+                val store = VoicePackStore(File(context.filesDir, "voice-packs")) { id, args ->
+                    if (args.isEmpty()) context.getString(id) else context.getString(id, *args)
+                }
+                val pack = store.importZip(tmp)
+                // Le moteur préchargé ne connaît pas encore les nouvelles voix.
+                EnginePreload.releaseIdlePreload(context)
+                ImportResult.Imported(pack.name, pack.voices.size)
+            } catch (failure: Exception) {
+                ImportResult.Failed(failure.message ?: failure.javaClass.simpleName)
+            } finally {
+                tmp?.delete()
             }
-        return null
-    }
+        }
+
+    override suspend fun deletePack(context: Context, packId: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val store = VoicePackStore(File(context.filesDir, "voice-packs")) { id, args ->
+                if (args.isEmpty()) context.getString(id) else context.getString(id, *args)
+            }
+            val deleted = try {
+                store.delete(packId)
+            } catch (failure: Exception) {
+                false
+            }
+            if (deleted) EnginePreload.releaseIdlePreload(context)
+            deleted
+        }
 }
 
-/**
- * Point de branchement unique du catalogue : le vrai catalogue
- * (package voice) via son adaptateur UI. Les 7 voix d'origine viennent
- * de assets/voices.json, les customs de CustomVoiceStore.
- */
 fun resolveVoiceCatalog(): VoiceCatalogProvider = VoiceCatalogAdapter

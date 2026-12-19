@@ -26,7 +26,7 @@ interface VoiceEngine {
      */
     fun supportedCustomParams(): Set<CustomParam>
 
-    /** Précharge VoxCore en arrière-plan (ne démarre ni micro ni routage). */
+    /** Précharge Beatrice en arrière-plan (ne démarre ni micro ni routage). */
     fun preload(context: Context)
 
     /** (Ré)affiche la notification de contrôle du micro virtuel. */
@@ -79,6 +79,9 @@ interface VoiceEngine {
 
     /** Micros physiques proposés par Android (vide = un seul micro). */
     fun inputDevices(context: Context): List<InputDevice>
+
+    /** Sorties audio proposées par Android (vide = une seule sortie). */
+    fun outputDevices(context: Context): List<InputDevice>
 
     /** Le service d'accessibilité VoiceMaude est-il activé ? */
     fun isAccessibilityEnabled(context: Context): Boolean

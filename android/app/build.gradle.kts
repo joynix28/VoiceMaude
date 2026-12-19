@@ -25,8 +25,8 @@ android {
         applicationId = "com.joynix28.voicemaude"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.1.1"
+        versionCode = 20
+        versionName = "2.0.0"
         ndk {
             abiFilters += "arm64-v8a"
         }
@@ -35,10 +35,8 @@ android {
         externalNativeBuild {
             cmake {
                 arguments(
-                    "-DORT_ANDROID_ROOT=${providers.gradleProperty("ortAndroidRoot").getOrElse("")}",
                     "-DPOCKETFFT_ROOT=${providers.gradleProperty("pocketfftRoot").getOrElse("")}",
                     "-DRNNOISE_ROOT=${providers.gradleProperty("rnnoiseRoot").getOrElse("")}",
-                    "-DRUBBERBAND_ROOT=${providers.gradleProperty("rubberbandRoot").getOrElse("")}",
                     "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
                 )
             }
@@ -121,6 +119,11 @@ dependencies {
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    // Tests unitaires JVM (packs de voix, breath gate) : org.json est
+    // stubbé dans l'android.jar des tests locaux.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
 
     // Shizuku — liaison privilégiée du micro virtuel (amont, version conservée).
     implementation("dev.rikka.shizuku:api:13.1.5")

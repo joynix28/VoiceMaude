@@ -43,13 +43,17 @@ class MainActivity : ComponentActivity() {
         profileStore = VoiceProfileStore(this)
         catalog = resolveVoiceCatalog()
 
-        // Reprend MainActivity.java : précharge VoxCore + active la voix.
+        // Précharge Beatrice + active la voix.
         settings.ensureVoiceEnabled()
-        // Les six anciennes variantes interpolées sont masquées. Si l'une
-        // était sélectionnée avant la mise à jour, on retombe sur Skye.
-        val legacyInterpolated = setOf("malo", "noe", "tristan", "lina", "maelle", "zoe")
-        if (settings.snapshot.value.voiceId in legacyInterpolated ||
-            settings.snapshot.value.profileId in legacyInterpolated
+        // Migration 1.x -> 2.0 : Jessica et Pierre (voix Piper MeanVC2) et
+        // les profils custom par transformation n'existent plus dans le
+        // moteur Beatrice. Si l'un était sélectionné, on retombe sur Skye.
+        // Les autres anciennes voix (dont Siwis et Tom) existent en Beatrice.
+        val goneVoices = setOf("jessica", "pierre")
+        val voiceId = settings.snapshot.value.voiceId
+        val profileId = settings.snapshot.value.profileId
+        if (voiceId in goneVoices || voiceId.startsWith("custom_") ||
+            profileId in goneVoices || profileId.startsWith("custom_")
         ) {
             settings.setVoiceId("skye")
             settings.setProfileId("skye")

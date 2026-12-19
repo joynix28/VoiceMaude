@@ -1,13 +1,12 @@
-# Roadmap
+# Roadmap VoiceMaude
 
-- [x] Preserve original code and history in private Voracle-Private repository.
-- [x] Create clean, initially private Voracle repository.
-- [ ] Audit and migrate Android app with a new microphone launcher icon.
-- [ ] Audit and migrate WebAssembly client.
-- [ ] Audit and migrate native C++ engine and API.
-- [ ] Replace hardcoded target with a catalog-driven voice selector.
-- [ ] Validate compatible embeddings from the Flamingo research project; do not assume interchangeability.
-- [ ] Implement dataset import, cleanup, embedding extraction and automated evaluation.
-- [ ] Add voice licenses, attribution, samples and catalog distribution.
-- [ ] Run cross-platform CI, security and privacy audits.
-- [ ] Make repository public only after passing all release gates.
+- [x] 1.x : Android MeanVC2, micro virtuel Shizuku, guide Xiaomi,
+      bouton flottant, mode Appel, choix du micro (1.1.1).
+- [x] 2.0 : moteur Beatrice 2.0 (Voracle 2.4.6), 15 voix, packs de
+      voix, breath gate, ambiances, desktop Windows/Linux/macOS.
+- [ ] Test audio réel sur Xiaomi 15 et autres marques (micro virtuel).
+- [ ] Signature release Android propre (clé dédiée, pas debug).
+- [ ] Notarisation macOS (compte développeur Apple requis).
+- [ ] Extensions navigateur Beatrice (les 1.x MeanVC2 sont legacy).
+- [ ] Plus de langues dans l'interface Android (FR/EN pour l'instant,
+      16 sur desktop).

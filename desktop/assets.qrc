@@ -1,0 +1,1 @@
+<RCC><qresource prefix="/voicemaude"><file alias="icon.png">icon.png</file><file alias="voice-catalog.json">../android/app/src/main/assets/voice-catalog.json</file></qresource></RCC>
