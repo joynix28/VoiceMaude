@@ -150,7 +150,7 @@ jobs:
       matrix:
         include:
           - {runner: macos-15-intel, simd: avx2, arch: intel-x64, qt: clang_64, osx_arch: x86_64}
-          - {runner: macos-14, simd: neon, arch: apple-silicon-arm64, qt: clang_64, osx_arch: arm64}
+          - {runner: macos-15, simd: neon, arch: apple-silicon-arm64, qt: clang_64, osx_arch: arm64}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -180,7 +180,7 @@ jobs:
           export PKG_CONFIG_PATH="$(brew --prefix libsamplerate)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
           cmake -S desktop -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DVOICEMAUDE_SIMD=${{ matrix.simd }} -DPOCKETFFT_ROOT=/tmp/pocketfft \
-            -DCMAKE_PREFIX_PATH="$(brew --prefix libsamplerate);$Qt6_DIR/.." \
+            -DCMAKE_PREFIX_PATH="$(brew --prefix libsamplerate);$QT_ROOT_DIR" \
             -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
             -DCMAKE_OSX_ARCHITECTURES=${{ matrix.osx_arch }}
           cmake --build build --parallel 2
